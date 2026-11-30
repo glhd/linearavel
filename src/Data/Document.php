@@ -33,8 +33,11 @@ class Document extends Data implements Node
 		public Optional|User|null $updatedBy,
 		public Optional|Project|null $project,
 		public Optional|Initiative|null $initiative,
+		public Optional|Team|null $team,
 		public Optional|Issue|null $issue,
 		public Optional|Release|null $release,
+		public Optional|Document|null $parentDocument,
+		public Optional|float|null $subDocumentSortOrder,
 		public Optional|Template|null $lastAppliedTemplate,
 		#[LinearDate]
 		public Optional|CarbonImmutable|null $hiddenAt,

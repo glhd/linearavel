@@ -1386,11 +1386,20 @@ type Document implements Node {
   "The initiative that the document is associated with. Null if the document belongs to a different parent entity type."
   initiative: Initiative
 
+  "The team that the document is associated with. Null if the document belongs to a different parent entity type."
+  team: Team
+
   "The issue that the document is associated with. Null if the document belongs to a different parent entity type."
   issue: Issue
 
   "The release that the document is associated with. Null if the document belongs to a different parent entity type."
   release: Release
+
+  "The document this page (sub-document) is nested under. Null for a top-level document."
+  parentDocument: Document
+
+  "The position of the page among the other pages of its parent document, with lower values first. Null if the document is not a page."
+  subDocumentSortOrder: Float
 
   "Unique short identifier used in the document’s URL."
   slugId: String!
@@ -10417,6 +10426,9 @@ type ViewPreferencesValues {
 
   "Whether team reviews are shown in the reviews list."
   showTeamReviews: Boolean
+
+  "Whether agent and bot reviews without a decision, such as comments and running reviews, show on review list items. Approvals and change requests always show. Null if the preference is unset."
+  reviewFieldAgentActivity: Boolean
 
   "No longer used. Previously controlled the review checks field."
   reviewFieldChecks: Boolean
@@ -19457,11 +19469,20 @@ type DocumentSearchResult implements Node {
   "The initiative that the document is associated with. Null if the document belongs to a different parent entity type."
   initiative: Initiative
 
+  "The team that the document is associated with. Null if the document belongs to a different parent entity type."
+  team: Team
+
   "The issue that the document is associated with. Null if the document belongs to a different parent entity type."
   issue: Issue
 
   "The release that the document is associated with. Null if the document belongs to a different parent entity type."
   release: Release
+
+  "The document this page (sub-document) is nested under. Null for a top-level document."
+  parentDocument: Document
+
+  "The position of the page among the other pages of its parent document, with lower values first. Null if the document is not a page."
+  subDocumentSortOrder: Float
 
   "Unique short identifier used in the document’s URL."
   slugId: String!
@@ -21989,7 +22010,7 @@ type Mutation {
     id: String!
   ): CyclePayload!
 
-  "Creates a document in a project, issue, or release, or in your private documents with personalUserId, with optional initial Markdown content. The returned document includes its assigned UUID and metadata; select content to read the resulting body."
+  "Creates a document in a project, team, issue, or release, as a page under another document with parentDocumentId, or in your private documents with personalUserId, with optional initial Markdown content. The returned document includes its assigned UUID and metadata; select content to read the resulting body."
   documentCreate(
     "The document to create."
     input: DocumentCreateInput!
@@ -25576,7 +25597,7 @@ type DocumentPayload {
   success: Boolean!
 }
 
-"The metadata and optional Markdown body for a new document. Choose exactly one container: a project, issue, or release. The document’s UUID identifies its metadata, while a separate DocumentContent record holds its body."
+"The metadata and optional Markdown body for a new document. Choose exactly one container: a project, team, issue, or release. To create a page (sub-document) under another document, set parentDocumentId instead. The document’s UUID identifies its metadata, while a separate DocumentContent record holds its body."
 input DocumentCreateInput {
   "The identifier in UUID v4 format. If none is provided, the backend will generate one."
   id: String
@@ -25596,11 +25617,20 @@ input DocumentCreateInput {
   "UUID or identifier of the containing project, such as P-LIN-123. Cannot be combined with another parent resource."
   projectId: String
 
+  "UUID of the containing team. Cannot be combined with another parent resource."
+  teamId: String
+
   "UUID or identifier of the containing issue, such as ENG-123. Cannot be combined with another parent resource."
   issueId: String
 
   "UUID of the containing release. Cannot be combined with another parent resource."
   releaseId: String
+
+  "UUID of the document to create this document under, as a page (sub-document). A page is always in the same container as its parent document: omit the container fields to use the parent's, or pass the same ones."
+  parentDocumentId: String
+
+  "The position of the page among the other pages of its parent document, with lower values first. Defaults to the last position. Requires `parentDocumentId`."
+  subDocumentSortOrder: Float
 
   "UUID of the template to record as last applied. Does not apply the template’s content."
   lastAppliedTemplateId: String
@@ -25632,11 +25662,20 @@ input DocumentUpdateInput {
   "UUID or identifier of the destination project, such as P-LIN-123. Moves the document out of its previous container. Omitted or null values do not move it."
   projectId: String
 
+  "UUID of the destination team. Moves the document out of its previous container. Omitted or null values do not move it."
+  teamId: String
+
   "UUID or identifier of the destination issue, such as ENG-123. Moves the document out of its previous container. Omitted or null values do not move it."
   issueId: String
 
   "UUID of the destination release. Moves the document out of its previous container. Omitted or null values do not move it."
   releaseId: String
+
+  "UUID of the document to move this document under, as a page (sub-document). The document and its pages move to the container of the parent document. Set to null to make the document a top-level document in its container."
+  parentDocumentId: String
+
+  "The position of the page among the other pages of its parent document, with lower values first. The document must be a page or move under a parent document in the same update; moving it under a new parent without a position places it last."
+  subDocumentSortOrder: Float
 
   "UUID of the template to record as last applied. Does not apply the template’s content. Pass null to clear the recorded template, or omit to keep it."
   lastAppliedTemplateId: String
