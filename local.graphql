@@ -8059,7 +8059,7 @@ type CustomerNeed implements Node {
   "The original issue recorded when this request moved during an issue merge. Moving the request explicitly with customerNeedUpdate clears this reference. Null when no original issue is recorded or that issue was deleted."
   originalIssue: Issue
 
-  "The URL of the source attachment linked to this need, if any. Returns the URL from either the issue attachment or project attachment. Null if the need has no attached source."
+  "The URL of the source attachment linked to this need, if any. Prefers the request-owned source, otherwise returns the issue or project attachment URL. Null if the need has no attached source."
   url: String
 
   "The effective Markdown content shown for this customer need. Returns the manually stored body when present, otherwise falls back to content extracted from the source attachment. Null if no content is available."
@@ -25643,6 +25643,12 @@ input DocumentCreateInput {
 
   "Creates the document in this user's private documents. Must be the acting user, or for a sub-document the owner of its private parent document."
   personalUserId: String
+
+  "Creation time for imported documents. Must be in the past. Defaults to the current time."
+  createdAt: DateTime
+
+  "Last edit time for imported documents, shown as when the document was last edited. Requires createdAt and must be in the past, on or after createdAt. Defaults to the current time."
+  updatedAt: DateTime
 }
 
 "The metadata or Markdown content to change on a document. Omitted fields keep their values. Supplying a destination project, issue, or release moves the document out of its current container and can change who can access it."
@@ -30212,14 +30218,14 @@ type Subscription {
   "Triggered when an agent activity is archived"
   agentActivityArchived: AgentActivity!
 
-  "Triggered when a project label is created"
-  projectLabelCreated: ProjectLabel!
+  "Triggered when a draft is created"
+  draftCreated: Draft!
 
-  "Triggered when a project label is updated"
-  projectLabelUpdated: ProjectLabel!
+  "Triggered when a draft is updated"
+  draftUpdated: Draft!
 
-  "Triggered when a project label is deleted"
-  projectLabelDeleted: ProjectLabel!
+  "Triggered when a draft is deleted"
+  draftDeleted: Draft!
 
   "Triggered when an user settings is updated"
   userSettingsUpdated: UserSettings!
@@ -30260,12 +30266,6 @@ type Subscription {
   "Triggered when a notification is deleted"
   notificationDeleted: Notification!
 
-  "Triggered when a document content is created"
-  documentContentCreated: DocumentContent!
-
-  "Triggered when a document content is updated"
-  documentContentUpdated: DocumentContent!
-
   "Triggered when a team membership is created"
   teamMembershipCreated: TeamMembership!
 
@@ -30284,6 +30284,15 @@ type Subscription {
   "Triggered when an issue label is deleted"
   issueLabelDeleted: IssueLabel!
 
+  "Triggered when a project label is created"
+  projectLabelCreated: ProjectLabel!
+
+  "Triggered when a project label is updated"
+  projectLabelUpdated: ProjectLabel!
+
+  "Triggered when a project label is deleted"
+  projectLabelDeleted: ProjectLabel!
+
   "Triggered when a team is created"
   teamCreated: Team!
 
@@ -30293,14 +30302,11 @@ type Subscription {
   "Triggered when a team is deleted"
   teamDeleted: Team!
 
-  "Triggered when a favorite is created"
-  favoriteCreated: Favorite!
+  "Triggered when a document content is created"
+  documentContentCreated: DocumentContent!
 
-  "Triggered when a favorite is updated"
-  favoriteUpdated: Favorite!
-
-  "Triggered when a favorite is deleted"
-  favoriteDeleted: Favorite!
+  "Triggered when a document content is updated"
+  documentContentUpdated: DocumentContent!
 
   "Triggered when a roadmap is created"
   roadmapCreated: Roadmap!
@@ -30311,17 +30317,14 @@ type Subscription {
   "Triggered when a roadmap is deleted"
   roadmapDeleted: Roadmap!
 
-  "Triggered when a project is created"
-  projectCreated: Project!
+  "Triggered when an initiative is created"
+  initiativeCreated: Initiative!
 
-  "Triggered when a project is updated"
-  projectUpdated: Project!
+  "Triggered when an initiative is updated"
+  initiativeUpdated: Initiative!
 
-  "Triggered when a project is archived"
-  projectArchived: Project!
-
-  "Triggered when a project is unarchived"
-  projectUnarchived: Project!
+  "Triggered when an initiative is deleted"
+  initiativeDeleted: Initiative!
 
   "Triggered when a cycle is created"
   cycleCreated: Cycle!
@@ -30344,23 +30347,26 @@ type Subscription {
   "Triggered when a document is unarchived"
   documentUnarchived: Document!
 
-  "Triggered when an initiative is created"
-  initiativeCreated: Initiative!
+  "Triggered when a favorite is created"
+  favoriteCreated: Favorite!
 
-  "Triggered when an initiative is updated"
-  initiativeUpdated: Initiative!
+  "Triggered when a favorite is updated"
+  favoriteUpdated: Favorite!
 
-  "Triggered when an initiative is deleted"
-  initiativeDeleted: Initiative!
+  "Triggered when a favorite is deleted"
+  favoriteDeleted: Favorite!
 
-  "Triggered when a draft is created"
-  draftCreated: Draft!
+  "Triggered when a project is created"
+  projectCreated: Project!
 
-  "Triggered when a draft is updated"
-  draftUpdated: Draft!
+  "Triggered when a project is updated"
+  projectUpdated: Project!
 
-  "Triggered when a draft is deleted"
-  draftDeleted: Draft!
+  "Triggered when a project is archived"
+  projectArchived: Project!
+
+  "Triggered when a project is unarchived"
+  projectUnarchived: Project!
 
   "Triggered when a comment is created"
   commentCreated: Comment!
