@@ -30218,17 +30218,17 @@ type Subscription {
   "Triggered when an agent activity is archived"
   agentActivityArchived: AgentActivity!
 
-  "Triggered when a draft is created"
-  draftCreated: Draft!
-
-  "Triggered when a draft is updated"
-  draftUpdated: Draft!
-
-  "Triggered when a draft is deleted"
-  draftDeleted: Draft!
-
   "Triggered when an user settings is updated"
   userSettingsUpdated: UserSettings!
+
+  "Triggered when a favorite is created"
+  favoriteCreated: Favorite!
+
+  "Triggered when a favorite is updated"
+  favoriteUpdated: Favorite!
+
+  "Triggered when a favorite is deleted"
+  favoriteDeleted: Favorite!
 
   "Triggered when a project update is created"
   projectUpdateCreated: ProjectUpdate!
@@ -30308,24 +30308,6 @@ type Subscription {
   "Triggered when a document content is updated"
   documentContentUpdated: DocumentContent!
 
-  "Triggered when a roadmap is created"
-  roadmapCreated: Roadmap!
-
-  "Triggered when a roadmap is updated"
-  roadmapUpdated: Roadmap!
-
-  "Triggered when a roadmap is deleted"
-  roadmapDeleted: Roadmap!
-
-  "Triggered when an initiative is created"
-  initiativeCreated: Initiative!
-
-  "Triggered when an initiative is updated"
-  initiativeUpdated: Initiative!
-
-  "Triggered when an initiative is deleted"
-  initiativeDeleted: Initiative!
-
   "Triggered when a cycle is created"
   cycleCreated: Cycle!
 
@@ -30347,26 +30329,32 @@ type Subscription {
   "Triggered when a document is unarchived"
   documentUnarchived: Document!
 
-  "Triggered when a favorite is created"
-  favoriteCreated: Favorite!
+  "Triggered when a roadmap is created"
+  roadmapCreated: Roadmap!
 
-  "Triggered when a favorite is updated"
-  favoriteUpdated: Favorite!
+  "Triggered when a roadmap is updated"
+  roadmapUpdated: Roadmap!
 
-  "Triggered when a favorite is deleted"
-  favoriteDeleted: Favorite!
+  "Triggered when a roadmap is deleted"
+  roadmapDeleted: Roadmap!
 
-  "Triggered when a project is created"
-  projectCreated: Project!
+  "Triggered when an initiative is created"
+  initiativeCreated: Initiative!
 
-  "Triggered when a project is updated"
-  projectUpdated: Project!
+  "Triggered when an initiative is updated"
+  initiativeUpdated: Initiative!
 
-  "Triggered when a project is archived"
-  projectArchived: Project!
+  "Triggered when an initiative is deleted"
+  initiativeDeleted: Initiative!
 
-  "Triggered when a project is unarchived"
-  projectUnarchived: Project!
+  "Triggered when a draft is created"
+  draftCreated: Draft!
+
+  "Triggered when a draft is updated"
+  draftUpdated: Draft!
+
+  "Triggered when a draft is deleted"
+  draftDeleted: Draft!
 
   "Triggered when a comment is created"
   commentCreated: Comment!
@@ -30406,6 +30394,18 @@ type Subscription {
 
   "Triggered when an user is updated"
   userUpdated: User!
+
+  "Triggered when a project is created"
+  projectCreated: Project!
+
+  "Triggered when a project is updated"
+  projectUpdated: Project!
+
+  "Triggered when a project is archived"
+  projectArchived: Project!
+
+  "Triggered when a project is unarchived"
+  projectUnarchived: Project!
 
   "Triggered when an agent session is created"
   agentSessionCreated: AgentSession!
