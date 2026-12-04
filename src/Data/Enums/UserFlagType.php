@@ -69,5 +69,6 @@ enum UserFlagType: string
 	case workspaceSetupCompletedHidden = 'workspaceSetupCompletedHidden';
 	case pinnedDocumentsEmptyStateDismissed = 'pinnedDocumentsEmptyStateDismissed';
 	case homeCardsEmptyStateDismissed = 'homeCardsEmptyStateDismissed';
+	case privateDocumentMentionToastDismissed = 'privateDocumentMentionToastDismissed';
 	case all = 'all';
 }

@@ -20,6 +20,7 @@ class TeamResourceSection extends Data implements Node
 		public Optional|Team $team,
 		public Optional|string $title,
 		public Optional|float $sortOrder,
+		public Optional|bool $isDefault,
 		#[LinearDate]
 		public Optional|CarbonImmutable|null $archivedAt,
 		public Optional|User|null $creator,

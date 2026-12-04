@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 use Glhd\Linearavel\Data\Casts\LinearDate;
 use Glhd\Linearavel\Data\Contracts\Node;
 use Glhd\Linearavel\Data\Enums\TeamVisibility;
+use Illuminate\Support\Collection;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
@@ -21,6 +22,10 @@ class Team extends Data implements Node
 		public Optional|string $name,
 		public Optional|string $key,
 		public Optional|Organization $organization,
+		/** @var Collection<int, TeamResourceSection> */
+		public Optional|Collection $resourceSections,
+		/** @var Collection<int, TeamPinnedResource> */
+		public Optional|Collection $pinnedResources,
 		public Optional|bool $cyclesEnabled,
 		public Optional|float $cycleStartDay,
 		public Optional|float $cycleDuration,

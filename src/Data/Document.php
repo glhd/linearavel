@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 use Glhd\Linearavel\Data\Casts\LinearDate;
 use Glhd\Linearavel\Data\Contracts\Node;
 use Glhd\Linearavel\Data\Enums\DocumentShareRole;
+use Illuminate\Support\Collection;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
@@ -24,6 +25,9 @@ class Document extends Data implements Node
 		public Optional|CommentConnection $comments,
 		public Optional|UserConnection $subscribers,
 		public Optional|string $url,
+		public Optional|bool $isWorkspaceLevel,
+		/** @var Collection<int, TeamPinnedResource> */
+		public Optional|Collection $teamPinnedResources,
 		#[LinearDate]
 		public Optional|CarbonImmutable|null $archivedAt,
 		public Optional|string|null $icon,
@@ -36,6 +40,7 @@ class Document extends Data implements Node
 		public Optional|Team|null $team,
 		public Optional|Issue|null $issue,
 		public Optional|Release|null $release,
+		public Optional|Cycle|null $cycle,
 		public Optional|Document|null $parentDocument,
 		public Optional|float|null $subDocumentSortOrder,
 		public Optional|Template|null $lastAppliedTemplate,

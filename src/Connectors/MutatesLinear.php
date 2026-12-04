@@ -130,6 +130,10 @@ use Glhd\Linearavel\Requests\Inputs\RoadmapUpdateInput;
 use Glhd\Linearavel\Requests\Inputs\TeamCreateInput;
 use Glhd\Linearavel\Requests\Inputs\TeamMembershipCreateInput;
 use Glhd\Linearavel\Requests\Inputs\TeamMembershipUpdateInput;
+use Glhd\Linearavel\Requests\Inputs\TeamPinnedResourceCreateInput;
+use Glhd\Linearavel\Requests\Inputs\TeamPinnedResourceUpdateInput;
+use Glhd\Linearavel\Requests\Inputs\TeamResourceSectionCreateInput;
+use Glhd\Linearavel\Requests\Inputs\TeamResourceSectionUpdateInput;
 use Glhd\Linearavel\Requests\Inputs\TeamUpdateInput;
 use Glhd\Linearavel\Requests\Inputs\TemplateCreateInput;
 use Glhd\Linearavel\Requests\Inputs\TemplateUpdateInput;
@@ -146,6 +150,10 @@ use Glhd\Linearavel\Requests\Inputs\WebhookCreateInput;
 use Glhd\Linearavel\Requests\Inputs\WebhookUpdateInput;
 use Glhd\Linearavel\Requests\Inputs\WorkflowStateCreateInput;
 use Glhd\Linearavel\Requests\Inputs\WorkflowStateUpdateInput;
+use Glhd\Linearavel\Requests\Inputs\WorkspacePinnedResourceCreateInput;
+use Glhd\Linearavel\Requests\Inputs\WorkspacePinnedResourceUpdateInput;
+use Glhd\Linearavel\Requests\Inputs\WorkspaceResourceSectionCreateInput;
+use Glhd\Linearavel\Requests\Inputs\WorkspaceResourceSectionUpdateInput;
 use Glhd\Linearavel\Requests\Pending\Mutations\PendingAgentActivityCreateMutationRequest;
 use Glhd\Linearavel\Requests\Pending\Mutations\PendingAgentSessionCreateOnCommentMutationRequest;
 use Glhd\Linearavel\Requests\Pending\Mutations\PendingAgentSessionCreateOnIssueMutationRequest;
@@ -449,6 +457,12 @@ use Glhd\Linearavel\Requests\Pending\Mutations\PendingTeamKeyDeleteMutationReque
 use Glhd\Linearavel\Requests\Pending\Mutations\PendingTeamMembershipCreateMutationRequest;
 use Glhd\Linearavel\Requests\Pending\Mutations\PendingTeamMembershipDeleteMutationRequest;
 use Glhd\Linearavel\Requests\Pending\Mutations\PendingTeamMembershipUpdateMutationRequest;
+use Glhd\Linearavel\Requests\Pending\Mutations\PendingTeamPinnedResourceCreateMutationRequest;
+use Glhd\Linearavel\Requests\Pending\Mutations\PendingTeamPinnedResourceDeleteMutationRequest;
+use Glhd\Linearavel\Requests\Pending\Mutations\PendingTeamPinnedResourceUpdateMutationRequest;
+use Glhd\Linearavel\Requests\Pending\Mutations\PendingTeamResourceSectionCreateMutationRequest;
+use Glhd\Linearavel\Requests\Pending\Mutations\PendingTeamResourceSectionDeleteMutationRequest;
+use Glhd\Linearavel\Requests\Pending\Mutations\PendingTeamResourceSectionUpdateMutationRequest;
 use Glhd\Linearavel\Requests\Pending\Mutations\PendingTeamUnarchiveMutationRequest;
 use Glhd\Linearavel\Requests\Pending\Mutations\PendingTeamUpdateMutationRequest;
 use Glhd\Linearavel\Requests\Pending\Mutations\PendingTemplateCreateMutationRequest;
@@ -485,6 +499,12 @@ use Glhd\Linearavel\Requests\Pending\Mutations\PendingWebhookUpdateMutationReque
 use Glhd\Linearavel\Requests\Pending\Mutations\PendingWorkflowStateArchiveMutationRequest;
 use Glhd\Linearavel\Requests\Pending\Mutations\PendingWorkflowStateCreateMutationRequest;
 use Glhd\Linearavel\Requests\Pending\Mutations\PendingWorkflowStateUpdateMutationRequest;
+use Glhd\Linearavel\Requests\Pending\Mutations\PendingWorkspacePinnedResourceCreateMutationRequest;
+use Glhd\Linearavel\Requests\Pending\Mutations\PendingWorkspacePinnedResourceDeleteMutationRequest;
+use Glhd\Linearavel\Requests\Pending\Mutations\PendingWorkspacePinnedResourceUpdateMutationRequest;
+use Glhd\Linearavel\Requests\Pending\Mutations\PendingWorkspaceResourceSectionCreateMutationRequest;
+use Glhd\Linearavel\Requests\Pending\Mutations\PendingWorkspaceResourceSectionDeleteMutationRequest;
+use Glhd\Linearavel\Requests\Pending\Mutations\PendingWorkspaceResourceSectionUpdateMutationRequest;
 
 trait MutatesLinear
 {
@@ -498,14 +518,14 @@ trait MutatesLinear
 		return new PendingAttachmentUpdateMutationRequest($this, ['input' => $input, 'id' => $id]);
 	}
 
-	public function attachmentLinkURLMutation(string $url, string $issueId, ?string $id = null, ?string $createAsUser = null, ?string $displayIconUrl = null, ?string $title = null): PendingAttachmentLinkURLMutationRequest
+	public function attachmentLinkURLMutation(string $url, string $issueId, ?string $id = null, ?string $createAsUser = null, ?string $displayIconUrl = null, ?string $title = null, ?bool $skipLinkback = null): PendingAttachmentLinkURLMutationRequest
 	{
-		return new PendingAttachmentLinkURLMutationRequest($this, ['url' => $url, 'issueId' => $issueId, 'id' => $id, 'createAsUser' => $createAsUser, 'displayIconUrl' => $displayIconUrl, 'title' => $title]);
+		return new PendingAttachmentLinkURLMutationRequest($this, ['url' => $url, 'issueId' => $issueId, 'id' => $id, 'createAsUser' => $createAsUser, 'displayIconUrl' => $displayIconUrl, 'title' => $title, 'skipLinkback' => $skipLinkback]);
 	}
 
-	public function attachmentLinkGitLabMRMutation(string $issueId, string $url, string $projectPathWithNamespace, float $number, ?string $id = null, ?string $createAsUser = null, ?string $displayIconUrl = null, ?string $title = null): PendingAttachmentLinkGitLabMRMutationRequest
+	public function attachmentLinkGitLabMRMutation(string $issueId, string $url, string $projectPathWithNamespace, float $number, ?string $id = null, ?string $createAsUser = null, ?string $displayIconUrl = null, ?string $title = null, ?bool $skipLinkback = null): PendingAttachmentLinkGitLabMRMutationRequest
 	{
-		return new PendingAttachmentLinkGitLabMRMutationRequest($this, ['issueId' => $issueId, 'url' => $url, 'projectPathWithNamespace' => $projectPathWithNamespace, 'number' => $number, 'id' => $id, 'createAsUser' => $createAsUser, 'displayIconUrl' => $displayIconUrl, 'title' => $title]);
+		return new PendingAttachmentLinkGitLabMRMutationRequest($this, ['issueId' => $issueId, 'url' => $url, 'projectPathWithNamespace' => $projectPathWithNamespace, 'number' => $number, 'id' => $id, 'createAsUser' => $createAsUser, 'displayIconUrl' => $displayIconUrl, 'title' => $title, 'skipLinkback' => $skipLinkback]);
 	}
 
 	public function attachmentLinkGitHubIssueMutation(string $issueId, string $url, ?string $id = null, ?string $createAsUser = null, ?string $displayIconUrl = null, ?string $title = null): PendingAttachmentLinkGitHubIssueMutationRequest
@@ -513,9 +533,9 @@ trait MutatesLinear
 		return new PendingAttachmentLinkGitHubIssueMutationRequest($this, ['issueId' => $issueId, 'url' => $url, 'id' => $id, 'createAsUser' => $createAsUser, 'displayIconUrl' => $displayIconUrl, 'title' => $title]);
 	}
 
-	public function attachmentLinkGitHubPRMutation(string $issueId, string $url, ?string $id = null, ?string $createAsUser = null, ?string $displayIconUrl = null, ?string $title = null, ?string $owner = null, ?string $repo = null, ?float $number = null, ?GitLinkKind $linkKind = null): PendingAttachmentLinkGitHubPRMutationRequest
+	public function attachmentLinkGitHubPRMutation(string $issueId, string $url, ?string $id = null, ?string $createAsUser = null, ?string $displayIconUrl = null, ?string $title = null, ?bool $skipLinkback = null, ?string $owner = null, ?string $repo = null, ?float $number = null, ?GitLinkKind $linkKind = null): PendingAttachmentLinkGitHubPRMutationRequest
 	{
-		return new PendingAttachmentLinkGitHubPRMutationRequest($this, ['issueId' => $issueId, 'url' => $url, 'id' => $id, 'createAsUser' => $createAsUser, 'displayIconUrl' => $displayIconUrl, 'title' => $title, 'owner' => $owner, 'repo' => $repo, 'number' => $number, 'linkKind' => $linkKind]);
+		return new PendingAttachmentLinkGitHubPRMutationRequest($this, ['issueId' => $issueId, 'url' => $url, 'id' => $id, 'createAsUser' => $createAsUser, 'displayIconUrl' => $displayIconUrl, 'title' => $title, 'skipLinkback' => $skipLinkback, 'owner' => $owner, 'repo' => $repo, 'number' => $number, 'linkKind' => $linkKind]);
 	}
 
 	public function attachmentLinkZendeskMutation(string $ticketId, string $issueId, ?string $id = null, ?string $createAsUser = null, ?string $displayIconUrl = null, ?string $title = null, ?string $url = null): PendingAttachmentLinkZendeskMutationRequest
@@ -1988,6 +2008,36 @@ trait MutatesLinear
 		return new PendingTeamMembershipDeleteMutationRequest($this, ['id' => $id, 'alsoLeaveParentTeams' => $alsoLeaveParentTeams]);
 	}
 
+	public function teamResourceSectionCreateMutation(TeamResourceSectionCreateInput $input): PendingTeamResourceSectionCreateMutationRequest
+	{
+		return new PendingTeamResourceSectionCreateMutationRequest($this, ['input' => $input]);
+	}
+
+	public function teamResourceSectionUpdateMutation(TeamResourceSectionUpdateInput $input, string $id): PendingTeamResourceSectionUpdateMutationRequest
+	{
+		return new PendingTeamResourceSectionUpdateMutationRequest($this, ['input' => $input, 'id' => $id]);
+	}
+
+	public function teamResourceSectionDeleteMutation(string $id): PendingTeamResourceSectionDeleteMutationRequest
+	{
+		return new PendingTeamResourceSectionDeleteMutationRequest($this, ['id' => $id]);
+	}
+
+	public function teamPinnedResourceCreateMutation(TeamPinnedResourceCreateInput $input): PendingTeamPinnedResourceCreateMutationRequest
+	{
+		return new PendingTeamPinnedResourceCreateMutationRequest($this, ['input' => $input]);
+	}
+
+	public function teamPinnedResourceDeleteMutation(string $id): PendingTeamPinnedResourceDeleteMutationRequest
+	{
+		return new PendingTeamPinnedResourceDeleteMutationRequest($this, ['id' => $id]);
+	}
+
+	public function teamPinnedResourceUpdateMutation(TeamPinnedResourceUpdateInput $input, string $id): PendingTeamPinnedResourceUpdateMutationRequest
+	{
+		return new PendingTeamPinnedResourceUpdateMutationRequest($this, ['input' => $input, 'id' => $id]);
+	}
+
 	public function teamCreateMutation(TeamCreateInput $input, ?string $copySettingsFromTeamId = null): PendingTeamCreateMutationRequest
 	{
 		return new PendingTeamCreateMutationRequest($this, ['input' => $input, 'copySettingsFromTeamId' => $copySettingsFromTeamId]);
@@ -2181,5 +2231,35 @@ trait MutatesLinear
 	public function workflowStateArchiveMutation(string $id): PendingWorkflowStateArchiveMutationRequest
 	{
 		return new PendingWorkflowStateArchiveMutationRequest($this, ['id' => $id]);
+	}
+
+	public function workspaceResourceSectionCreateMutation(WorkspaceResourceSectionCreateInput $input): PendingWorkspaceResourceSectionCreateMutationRequest
+	{
+		return new PendingWorkspaceResourceSectionCreateMutationRequest($this, ['input' => $input]);
+	}
+
+	public function workspaceResourceSectionUpdateMutation(WorkspaceResourceSectionUpdateInput $input, string $id): PendingWorkspaceResourceSectionUpdateMutationRequest
+	{
+		return new PendingWorkspaceResourceSectionUpdateMutationRequest($this, ['input' => $input, 'id' => $id]);
+	}
+
+	public function workspaceResourceSectionDeleteMutation(string $id): PendingWorkspaceResourceSectionDeleteMutationRequest
+	{
+		return new PendingWorkspaceResourceSectionDeleteMutationRequest($this, ['id' => $id]);
+	}
+
+	public function workspacePinnedResourceCreateMutation(WorkspacePinnedResourceCreateInput $input): PendingWorkspacePinnedResourceCreateMutationRequest
+	{
+		return new PendingWorkspacePinnedResourceCreateMutationRequest($this, ['input' => $input]);
+	}
+
+	public function workspacePinnedResourceUpdateMutation(WorkspacePinnedResourceUpdateInput $input, string $id): PendingWorkspacePinnedResourceUpdateMutationRequest
+	{
+		return new PendingWorkspacePinnedResourceUpdateMutationRequest($this, ['input' => $input, 'id' => $id]);
+	}
+
+	public function workspacePinnedResourceDeleteMutation(string $id): PendingWorkspacePinnedResourceDeleteMutationRequest
+	{
+		return new PendingWorkspacePinnedResourceDeleteMutationRequest($this, ['id' => $id]);
 	}
 }

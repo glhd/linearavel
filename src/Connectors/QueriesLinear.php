@@ -2,9 +2,11 @@
 
 namespace Glhd\Linearavel\Connectors;
 
+use DateTimeInterface;
 use Glhd\Linearavel\Data\Enums\IdentityProviderType;
 use Glhd\Linearavel\Data\Enums\PaginationOrderBy;
 use Glhd\Linearavel\Data\Enums\SendStrategy;
+use Glhd\Linearavel\Data\Enums\UsageSpendInterval;
 use Glhd\Linearavel\Data\Enums\ViewType;
 use Glhd\Linearavel\Requests\Inputs\AgentActivityFilterInput;
 use Glhd\Linearavel\Requests\Inputs\AgentSkillFilterInput;
@@ -37,6 +39,7 @@ use Glhd\Linearavel\Requests\Inputs\SemanticSearchFiltersInput;
 use Glhd\Linearavel\Requests\Inputs\TeamFilterInput;
 use Glhd\Linearavel\Requests\Inputs\TemplateFilterInput;
 use Glhd\Linearavel\Requests\Inputs\UsageAlertFilterInput;
+use Glhd\Linearavel\Requests\Inputs\UsageSpendFilterInput;
 use Glhd\Linearavel\Requests\Inputs\UserFilterInput;
 use Glhd\Linearavel\Requests\Inputs\WorkflowStateFilterInput;
 use Glhd\Linearavel\Requests\Pending\Queries\PendingAdministrableTeamsQueryRequest;
@@ -175,7 +178,9 @@ use Glhd\Linearavel\Requests\Pending\Queries\PendingSlaConfigurationsQueryReques
 use Glhd\Linearavel\Requests\Pending\Queries\PendingSsoUrlFromEmailQueryRequest;
 use Glhd\Linearavel\Requests\Pending\Queries\PendingTeamMembershipQueryRequest;
 use Glhd\Linearavel\Requests\Pending\Queries\PendingTeamMembershipsQueryRequest;
+use Glhd\Linearavel\Requests\Pending\Queries\PendingTeamPinnedResourcesQueryRequest;
 use Glhd\Linearavel\Requests\Pending\Queries\PendingTeamQueryRequest;
+use Glhd\Linearavel\Requests\Pending\Queries\PendingTeamResourceSectionsQueryRequest;
 use Glhd\Linearavel\Requests\Pending\Queries\PendingTeamsQueryRequest;
 use Glhd\Linearavel\Requests\Pending\Queries\PendingTemplateQueryRequest;
 use Glhd\Linearavel\Requests\Pending\Queries\PendingTemplateSearchQueryRequest;
@@ -187,6 +192,9 @@ use Glhd\Linearavel\Requests\Pending\Queries\PendingTriageResponsibilitiesQueryR
 use Glhd\Linearavel\Requests\Pending\Queries\PendingTriageResponsibilityQueryRequest;
 use Glhd\Linearavel\Requests\Pending\Queries\PendingUsageAlertQueryRequest;
 use Glhd\Linearavel\Requests\Pending\Queries\PendingUsageAlertsQueryRequest;
+use Glhd\Linearavel\Requests\Pending\Queries\PendingUsageCreditBalanceQueryRequest;
+use Glhd\Linearavel\Requests\Pending\Queries\PendingUsageSessionsQueryRequest;
+use Glhd\Linearavel\Requests\Pending\Queries\PendingUsageSpendQueryRequest;
 use Glhd\Linearavel\Requests\Pending\Queries\PendingUserQueryRequest;
 use Glhd\Linearavel\Requests\Pending\Queries\PendingUserSessionsQueryRequest;
 use Glhd\Linearavel\Requests\Pending\Queries\PendingUserSettingsQueryRequest;
@@ -198,6 +206,8 @@ use Glhd\Linearavel\Requests\Pending\Queries\PendingWebhookQueryRequest;
 use Glhd\Linearavel\Requests\Pending\Queries\PendingWebhooksQueryRequest;
 use Glhd\Linearavel\Requests\Pending\Queries\PendingWorkflowStateQueryRequest;
 use Glhd\Linearavel\Requests\Pending\Queries\PendingWorkflowStatesQueryRequest;
+use Glhd\Linearavel\Requests\Pending\Queries\PendingWorkspacePinnedResourcesQueryRequest;
+use Glhd\Linearavel\Requests\Pending\Queries\PendingWorkspaceResourceSectionsQueryRequest;
 
 trait QueriesLinear
 {
@@ -1661,7 +1671,7 @@ trait QueriesLinear
 	 * @param ?int $first The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`.
 	 * @param ?int $last The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`.
 	 * @param ?bool $includeArchived Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources.
-	 * @param ?PaginationOrderBy $orderBy Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them.
+	 * @param ?PaginationOrderBy $orderBy Orders results by creation time or last meaningful update time, newest first with `first` and oldest first with `last`. Omit to order results by relevance.
 	 * @param string $term The text to search for, from 1 to 1024 characters. You can use keywords or a natural-language description; search combines text matching with relevance by meaning.
 	 * @param ?float $snippetSize Ignored. Search snippets are no longer returned.
 	 * @param ?bool $includeComments Include comment text when searching issues. Defaults to false; ignored for project and document searches.
@@ -1679,7 +1689,7 @@ trait QueriesLinear
 	 * @param ?int $first The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`.
 	 * @param ?int $last The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`.
 	 * @param ?bool $includeArchived Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources.
-	 * @param ?PaginationOrderBy $orderBy Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them.
+	 * @param ?PaginationOrderBy $orderBy Orders results by creation time or last meaningful update time, newest first with `first` and oldest first with `last`. Omit to order results by relevance.
 	 * @param string $term The text to search for, from 1 to 1024 characters. You can use keywords or a natural-language description; search combines text matching with relevance by meaning.
 	 * @param ?float $snippetSize Ignored. Search snippets are no longer returned.
 	 * @param ?bool $includeComments Include comment text when searching issues. Defaults to false; ignored for project and document searches.
@@ -1698,7 +1708,7 @@ trait QueriesLinear
 	 * @param ?int $first The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`.
 	 * @param ?int $last The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`.
 	 * @param ?bool $includeArchived Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources.
-	 * @param ?PaginationOrderBy $orderBy Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them.
+	 * @param ?PaginationOrderBy $orderBy Orders results by creation time or last meaningful update time, newest first with `first` and oldest first with `last`. Omit to order results by relevance.
 	 * @param string $term The text to search for, from 1 to 1024 characters. You can use keywords or a natural-language description; search combines text matching with relevance by meaning.
 	 * @param ?float $snippetSize Ignored. Search snippets are no longer returned.
 	 * @param ?bool $includeComments Include comment text when searching issues. Defaults to false; ignored for project and document searches.
@@ -1753,6 +1763,24 @@ trait QueriesLinear
 	public function teamMembership(string $id): PendingTeamMembershipQueryRequest
 	{
 		return new PendingTeamMembershipQueryRequest($this, ['id' => $id]);
+	}
+
+	/**
+	 * @param string $teamId the team whose team home sections to retrieve
+	 * @returns PendingTeamResourceSectionsQueryRequest
+	 */
+	public function teamResourceSections(string $teamId): PendingTeamResourceSectionsQueryRequest
+	{
+		return new PendingTeamResourceSectionsQueryRequest($this, ['teamId' => $teamId]);
+	}
+
+	/**
+	 * @param string $teamId the team whose pinned team home resources to retrieve
+	 * @returns PendingTeamPinnedResourcesQueryRequest
+	 */
+	public function teamPinnedResources(string $teamId): PendingTeamPinnedResourcesQueryRequest
+	{
+		return new PendingTeamPinnedResourcesQueryRequest($this, ['teamId' => $teamId]);
 	}
 
 	/**
@@ -1902,6 +1930,47 @@ trait QueriesLinear
 	}
 
 	/**
+	 * @returns PendingUsageCreditBalanceQueryRequest
+	 */
+	public function usageCreditBalance(): PendingUsageCreditBalanceQueryRequest
+	{
+		return new PendingUsageCreditBalanceQueryRequest($this, []);
+	}
+
+	/**
+	 * @param ?int $first Number of results to return after the cursor, or from the start. Between 1 and 250. Defaults to 50 when neither first nor last is supplied. Cannot be combined with last or before.
+	 * @param ?string $after Cursor to continue after. Use the previous page's endCursor and keep the report options unchanged. Cannot be combined with last or before.
+	 * @param ?int $last Number of results to return before the cursor, or from the end. Between 1 and 250. Results keep the same order as forward pages. Cannot be combined with first or after.
+	 * @param ?string $before Cursor to continue before. Pair with last and the previous page's startCursor, keeping the report options unchanged. Cannot be combined with first or after.
+	 * @param DateTimeInterface $startsAt start of the period, inclusive
+	 * @param DateTimeInterface $endsAt End of the period, exclusive. At most 100 days after startsAt.
+	 * @param ?UsageSpendFilterInput $filter filter returned usage sessions
+	 * @returns PendingUsageSessionsQueryRequest
+	 */
+	public function usageSessions(DateTimeInterface $startsAt, DateTimeInterface $endsAt, ?int $first = null, ?string $after = null, ?int $last = null, ?string $before = null, ?UsageSpendFilterInput $filter = null): PendingUsageSessionsQueryRequest
+	{
+		return new PendingUsageSessionsQueryRequest($this, ['startsAt' => $startsAt, 'endsAt' => $endsAt, 'first' => $first, 'after' => $after, 'last' => $last, 'before' => $before, 'filter' => $filter]);
+	}
+
+	/**
+	 * @param ?int $first Number of results to return after the cursor, or from the start. Between 1 and 250. Defaults to 50 when neither first nor last is supplied. Cannot be combined with last or before.
+	 * @param ?string $after Cursor to continue after. Use the previous page's endCursor and keep the report options unchanged. Cannot be combined with last or before.
+	 * @param ?int $last Number of results to return before the cursor, or from the end. Between 1 and 250. Results keep the same order as forward pages. Cannot be combined with first or after.
+	 * @param ?string $before Cursor to continue before. Pair with last and the previous page's startCursor, keeping the report options unchanged. Cannot be combined with first or after.
+	 * @param DateTimeInterface $startsAt start of the period, inclusive
+	 * @param DateTimeInterface $endsAt End of the period, exclusive. At most 100 days after startsAt.
+	 * @param ?iterable $groupBy Dimension to split spend by. At most one value. When omitted or empty, returns one row for each time bucket that has spend.
+	 * @param ?UsageSpendInterval $interval Size of each time bucket. Defaults to none, which returns one bucket for the whole period.
+	 * @param ?string $timeZone IANA time zone for day, week and month boundaries. Defaults to UTC.
+	 * @param ?UsageSpendFilterInput $filter limits the spend that is counted
+	 * @returns PendingUsageSpendQueryRequest
+	 */
+	public function usageSpend(DateTimeInterface $startsAt, DateTimeInterface $endsAt, ?int $first = null, ?string $after = null, ?int $last = null, ?string $before = null, ?iterable $groupBy = null, ?UsageSpendInterval $interval = null, ?string $timeZone = null, ?UsageSpendFilterInput $filter = null): PendingUsageSpendQueryRequest
+	{
+		return new PendingUsageSpendQueryRequest($this, ['startsAt' => $startsAt, 'endsAt' => $endsAt, 'first' => $first, 'after' => $after, 'last' => $last, 'before' => $before, 'groupBy' => $groupBy, 'interval' => $interval, 'timeZone' => $timeZone, 'filter' => $filter]);
+	}
+
+	/**
 	 * @param ?UserFilterInput $filter filter returned users
 	 * @param ?bool $includeDisabled Include disabled and suspended accounts. Defaults to false.
 	 * @param ?string $before Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`.
@@ -2006,5 +2075,21 @@ trait QueriesLinear
 	public function workflowState(string $id): PendingWorkflowStateQueryRequest
 	{
 		return new PendingWorkflowStateQueryRequest($this, ['id' => $id]);
+	}
+
+	/**
+	 * @returns PendingWorkspaceResourceSectionsQueryRequest
+	 */
+	public function workspaceResourceSections(): PendingWorkspaceResourceSectionsQueryRequest
+	{
+		return new PendingWorkspaceResourceSectionsQueryRequest($this, []);
+	}
+
+	/**
+	 * @returns PendingWorkspacePinnedResourcesQueryRequest
+	 */
+	public function workspacePinnedResources(): PendingWorkspacePinnedResourcesQueryRequest
+	{
+		return new PendingWorkspacePinnedResourcesQueryRequest($this, []);
 	}
 }

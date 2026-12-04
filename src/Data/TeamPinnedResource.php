@@ -19,11 +19,13 @@ class TeamPinnedResource extends Data implements Node
 		public Optional|CarbonImmutable $updatedAt,
 		public Optional|Team $team,
 		public Optional|float $sortOrder,
+		public Optional|bool $showAsCard,
 		#[LinearDate]
 		public Optional|CarbonImmutable|null $archivedAt,
 		public Optional|TeamResourceSection|null $section,
 		public Optional|Document|null $document,
 		public Optional|EntityExternalLink|null $entityExternalLink,
+		public Optional|float|null $cardSortOrder,
 		public Optional|User|null $creator,
 		public Optional|User|null $updatedBy
 	) {
