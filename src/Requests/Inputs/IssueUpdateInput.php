@@ -44,6 +44,8 @@ class IssueUpdateInput
 		public ?string $dueDate = null,
 		public ?bool $inheritsSharedAccess = null,
 		public ?bool $trashed = null,
+		public ?DateTimeInterface $slaBreachesAt = null,
+		public ?DateTimeInterface $slaStartedAt = null,
 		public ?DateTimeInterface $snoozedUntilAt = null,
 		public ?string $snoozedById = null,
 		public ?SLADayCountType $slaType = null,

@@ -39,6 +39,8 @@ class IssueCreateInput
 		public ?string $displayIconUrl = null,
 		public ?bool $preserveSortOrderOnCreate = null,
 		public ?DateTimeInterface $createdAt = null,
+		public ?DateTimeInterface $slaBreachesAt = null,
+		public ?DateTimeInterface $slaStartedAt = null,
 		public ?string $templateId = null,
 		public ?DateTimeInterface $completedAt = null,
 		public ?SLADayCountType $slaType = null,

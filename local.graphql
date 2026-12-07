@@ -10454,6 +10454,9 @@ type ViewPreferencesValues {
   "Whether to show the pull request risk level on review list items. Null if the preference is unset."
   reviewFieldRisk: Boolean
 
+  "Whether to show the Autopilot indicator on review list items. It does not turn Autopilot on or off. Null if the preference is unset."
+  reviewFieldAutopilot: Boolean
+
   "Whether team reviews are shown in the reviews list."
   showTeamReviews: Boolean
 
@@ -27798,6 +27801,12 @@ input IssueCreateInput {
   "Creation time for imported issues. Must be in the past. Defaults to the current time."
   createdAt: DateTime
 
+  "The time at which the issue will breach its SLA. Requires SLA access on the workspace, an open issue status, and a time after slaStartedAt (or the current time if slaStartedAt is omitted). Setting an SLA clears dueDate."
+  slaBreachesAt: DateTime
+
+  "The time at which the issue’s SLA started. Requires slaBreachesAt to be set on the same request, cannot be in the future, and must be before slaBreachesAt. Defaults to the current time when slaBreachesAt is provided without slaStartedAt."
+  slaStartedAt: DateTime
+
   "The UUID of an issue template to use. Linear applies its defaults and creates any sub-issues it defines, returning the root issue. Supplied values override the template’s defaults; labelIds are combined with its labels."
   templateId: String
 
@@ -27914,6 +27923,12 @@ input IssueUpdateInput {
 
   "The trash marker for an already archived issue. Set true to mark it as trashed, or null to remove that marker while keeping it archived. Use issueDelete to trash an active issue and issueUnarchive to restore it to normal issue lists."
   trashed: Boolean
+
+  "The time at which the issue will breach its SLA. Pass null to remove the SLA (also clears slaStartedAt and risk thresholds, even on closed issues). Setting a non-null time requires SLA access on the workspace, an open issue status, and a time after the SLA start time. Setting an SLA clears dueDate."
+  slaBreachesAt: DateTime
+
+  "The time at which the issue’s SLA started. Requires the issue to have an SLA (either already set or provided via slaBreachesAt in the same update), cannot be in the future, and must be before the SLA breach time. Omit when changing slaBreachesAt to reset the start time to the current time, or pass null together with slaBreachesAt: null to clear the SLA."
+  slaStartedAt: DateTime
 
   "The time until which to hide the issue from triage. Pass null to clear the snooze. Linear records the acting user as snoozedBy when a snooze is set."
   snoozedUntilAt: DateTime
