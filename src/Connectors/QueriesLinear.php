@@ -1766,24 +1766,6 @@ trait QueriesLinear
 	}
 
 	/**
-	 * @param string $teamId the team whose team home sections to retrieve
-	 * @returns PendingTeamResourceSectionsQueryRequest
-	 */
-	public function teamResourceSections(string $teamId): PendingTeamResourceSectionsQueryRequest
-	{
-		return new PendingTeamResourceSectionsQueryRequest($this, ['teamId' => $teamId]);
-	}
-
-	/**
-	 * @param string $teamId the team whose pinned team home resources to retrieve
-	 * @returns PendingTeamPinnedResourcesQueryRequest
-	 */
-	public function teamPinnedResources(string $teamId): PendingTeamPinnedResourcesQueryRequest
-	{
-		return new PendingTeamPinnedResourcesQueryRequest($this, ['teamId' => $teamId]);
-	}
-
-	/**
 	 * @param ?TeamFilterInput $filter filter returned teams
 	 * @param ?string $before Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`.
 	 * @param ?string $after Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`.
@@ -1820,6 +1802,24 @@ trait QueriesLinear
 	public function team(string $id): PendingTeamQueryRequest
 	{
 		return new PendingTeamQueryRequest($this, ['id' => $id]);
+	}
+
+	/**
+	 * @param string $teamId the team whose team home sections to retrieve
+	 * @returns PendingTeamResourceSectionsQueryRequest
+	 */
+	public function teamResourceSections(string $teamId): PendingTeamResourceSectionsQueryRequest
+	{
+		return new PendingTeamResourceSectionsQueryRequest($this, ['teamId' => $teamId]);
+	}
+
+	/**
+	 * @param string $teamId the team whose pinned team home resources to retrieve
+	 * @returns PendingTeamPinnedResourcesQueryRequest
+	 */
+	public function teamPinnedResources(string $teamId): PendingTeamPinnedResourcesQueryRequest
+	{
+		return new PendingTeamPinnedResourcesQueryRequest($this, ['teamId' => $teamId]);
 	}
 
 	/**

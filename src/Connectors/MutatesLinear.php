@@ -2008,6 +2008,31 @@ trait MutatesLinear
 		return new PendingTeamMembershipDeleteMutationRequest($this, ['id' => $id, 'alsoLeaveParentTeams' => $alsoLeaveParentTeams]);
 	}
 
+	public function teamCreateMutation(TeamCreateInput $input, ?string $copySettingsFromTeamId = null): PendingTeamCreateMutationRequest
+	{
+		return new PendingTeamCreateMutationRequest($this, ['input' => $input, 'copySettingsFromTeamId' => $copySettingsFromTeamId]);
+	}
+
+	public function teamUpdateMutation(TeamUpdateInput $input, string $id, ?InheritanceEntityMappingInput $mapping = null): PendingTeamUpdateMutationRequest
+	{
+		return new PendingTeamUpdateMutationRequest($this, ['input' => $input, 'id' => $id, 'mapping' => $mapping]);
+	}
+
+	public function teamDeleteMutation(string $id): PendingTeamDeleteMutationRequest
+	{
+		return new PendingTeamDeleteMutationRequest($this, ['id' => $id]);
+	}
+
+	public function teamUnarchiveMutation(string $id): PendingTeamUnarchiveMutationRequest
+	{
+		return new PendingTeamUnarchiveMutationRequest($this, ['id' => $id]);
+	}
+
+	public function teamCyclesDeleteMutation(string $id): PendingTeamCyclesDeleteMutationRequest
+	{
+		return new PendingTeamCyclesDeleteMutationRequest($this, ['id' => $id]);
+	}
+
 	public function teamResourceSectionCreateMutation(TeamResourceSectionCreateInput $input): PendingTeamResourceSectionCreateMutationRequest
 	{
 		return new PendingTeamResourceSectionCreateMutationRequest($this, ['input' => $input]);
@@ -2036,31 +2061,6 @@ trait MutatesLinear
 	public function teamPinnedResourceUpdateMutation(TeamPinnedResourceUpdateInput $input, string $id): PendingTeamPinnedResourceUpdateMutationRequest
 	{
 		return new PendingTeamPinnedResourceUpdateMutationRequest($this, ['input' => $input, 'id' => $id]);
-	}
-
-	public function teamCreateMutation(TeamCreateInput $input, ?string $copySettingsFromTeamId = null): PendingTeamCreateMutationRequest
-	{
-		return new PendingTeamCreateMutationRequest($this, ['input' => $input, 'copySettingsFromTeamId' => $copySettingsFromTeamId]);
-	}
-
-	public function teamUpdateMutation(TeamUpdateInput $input, string $id, ?InheritanceEntityMappingInput $mapping = null): PendingTeamUpdateMutationRequest
-	{
-		return new PendingTeamUpdateMutationRequest($this, ['input' => $input, 'id' => $id, 'mapping' => $mapping]);
-	}
-
-	public function teamDeleteMutation(string $id): PendingTeamDeleteMutationRequest
-	{
-		return new PendingTeamDeleteMutationRequest($this, ['id' => $id]);
-	}
-
-	public function teamUnarchiveMutation(string $id): PendingTeamUnarchiveMutationRequest
-	{
-		return new PendingTeamUnarchiveMutationRequest($this, ['id' => $id]);
-	}
-
-	public function teamCyclesDeleteMutation(string $id): PendingTeamCyclesDeleteMutationRequest
-	{
-		return new PendingTeamCyclesDeleteMutationRequest($this, ['id' => $id]);
 	}
 
 	public function templateCreateMutation(TemplateCreateInput $input): PendingTemplateCreateMutationRequest

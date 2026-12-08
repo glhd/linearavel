@@ -16801,18 +16801,6 @@ type Query {
     id: String!
   ): TeamMembership!
 
-  "Returns the sections shown on a team home."
-  teamResourceSections(
-    "The team whose team home sections to retrieve."
-    teamId: String!
-  ): [TeamResourceSection!]!
-
-  "Returns the resources pinned on a team home."
-  teamPinnedResources(
-    "The team whose pinned team home resources to retrieve."
-    teamId: String!
-  ): [TeamPinnedResource!]!
-
   "All teams whose issues the user can access. This includes public teams and private teams the user is a member of. This may differ from `administrableTeams`, which returns teams whose settings the user can change but whose issues they don't necessarily have access to."
   teams(
     "Filter returned teams."
@@ -16866,6 +16854,18 @@ type Query {
     "The identifier of the team to retrieve."
     id: String!
   ): Team!
+
+  "Returns the sections shown on a team home."
+  teamResourceSections(
+    "The team whose team home sections to retrieve."
+    teamId: String!
+  ): [TeamResourceSection!]!
+
+  "Returns the resources pinned on a team home."
+  teamPinnedResources(
+    "The team whose pinned team home resources to retrieve."
+    teamId: String!
+  ): [TeamPinnedResource!]!
 
   "All accessible workspace and team templates, including archived templates. Use templateSearch for filters and a result limit."
   templates: [Template!]!
@@ -24383,40 +24383,6 @@ type Mutation {
     id: String!
   ): DeletePayload!
 
-  "Creates a titled section on a team home for grouping pinned resources."
-  teamResourceSectionCreate(input: TeamResourceSectionCreateInput!): TeamResourceSectionPayload!
-
-  "Updates a team resource section."
-  teamResourceSectionUpdate(
-    input: TeamResourceSectionUpdateInput!
-
-    "The section id."
-    id: String!
-  ): TeamResourceSectionPayload!
-
-  "Deletes a team resource section. Its pins that are not cards are removed from the team home, and its cards stay."
-  teamResourceSectionDelete(
-    "The section id."
-    id: String!
-  ): DeletePayload!
-
-  "Pins an existing document or external link to a team home."
-  teamPinnedResourceCreate(input: TeamPinnedResourceCreateInput!): TeamPinnedResourcePayload!
-
-  "Removes a pinned resource from a team home."
-  teamPinnedResourceDelete(
-    "The team pinned resource id."
-    id: String!
-  ): DeletePayload!
-
-  "Updates a pinned resource (section and/or order)."
-  teamPinnedResourceUpdate(
-    input: TeamPinnedResourceUpdateInput!
-
-    "The team pinned resource id."
-    id: String!
-  ): TeamPinnedResourcePayload!
-
   "Creates a team with workflow states, labels, and other initial resources. You become a member and, for private teams or plans that support team owners, an owner. copySettingsFromTeamId copies settings and related resources from an existing team; copied settings take precedence over input values except an explicit private value."
   teamCreate(
     "The team id to copy settings from, if any."
@@ -24455,6 +24421,40 @@ type Mutation {
     "The identifier of the team, which cycles will be deleted."
     id: String!
   ): TeamPayload!
+
+  "Creates a titled section on a team home for grouping pinned resources."
+  teamResourceSectionCreate(input: TeamResourceSectionCreateInput!): TeamResourceSectionPayload!
+
+  "Updates a team resource section."
+  teamResourceSectionUpdate(
+    input: TeamResourceSectionUpdateInput!
+
+    "The section id."
+    id: String!
+  ): TeamResourceSectionPayload!
+
+  "Deletes a team resource section. Its pins that are not cards are removed from the team home, and its cards stay."
+  teamResourceSectionDelete(
+    "The section id."
+    id: String!
+  ): DeletePayload!
+
+  "Pins an existing document or external link to a team home."
+  teamPinnedResourceCreate(input: TeamPinnedResourceCreateInput!): TeamPinnedResourcePayload!
+
+  "Removes a pinned resource from a team home."
+  teamPinnedResourceDelete(
+    "The team pinned resource id."
+    id: String!
+  ): DeletePayload!
+
+  "Updates a pinned resource (section and/or order)."
+  teamPinnedResourceUpdate(
+    input: TeamPinnedResourceUpdateInput!
+
+    "The team pinned resource id."
+    id: String!
+  ): TeamPinnedResourcePayload!
 
   "Create a template. Requires permission to manage templates in the workspace, team, or release pipeline that owns it."
   templateCreate(
@@ -29722,96 +29722,6 @@ input TeamMembershipUpdateInput {
   sortOrder: Float
 }
 
-"The result of a team resource section mutation."
-type TeamResourceSectionPayload {
-  "Synchronization cursor used by Linear clients. External integrations can ignore this field."
-  lastSyncId: Float!
-
-  "The section that was created or updated."
-  teamResourceSection: TeamResourceSection
-
-  "Whether the operation succeeded."
-  success: Boolean!
-}
-
-"Input for creating a team resource section on a team home."
-input TeamResourceSectionCreateInput {
-  "Optional id in UUID v4 format; generated if omitted."
-  id: String
-
-  "The team whose home page will show this section."
-  teamId: String!
-
-  "The section title."
-  title: String!
-
-  "Sort order among sections on the team home."
-  sortOrder: Float
-}
-
-"Input for updating a team resource section."
-input TeamResourceSectionUpdateInput {
-  "The section title."
-  title: String
-
-  "Sort order among sections on the team home."
-  sortOrder: Float
-}
-
-"The result of a team pinned resource mutation."
-type TeamPinnedResourcePayload {
-  "Synchronization cursor used by Linear clients. External integrations can ignore this field."
-  lastSyncId: Float!
-
-  "The pin that was created or updated."
-  teamPinnedResource: TeamPinnedResource
-
-  "Whether the operation succeeded."
-  success: Boolean!
-}
-
-"Input for creating a team pinned resource."
-input TeamPinnedResourceCreateInput {
-  "Optional id in UUID v4 format; generated if omitted."
-  id: String
-
-  "The team home to pin on."
-  teamId: String!
-
-  "Pin this document. Exactly one of documentId or entityExternalLinkId must be set."
-  documentId: String
-
-  "Pin this external link. Exactly one of documentId or entityExternalLinkId must be set."
-  entityExternalLinkId: String
-
-  "Optional section on that team home to place the pin under. Without one, a pin that is not a card goes in the team home's top section."
-  sectionId: String
-
-  "Explicit sort order within the team/section scope."
-  sortOrder: Float
-
-  "Whether to show the pin as a card under the home's key documents instead of a row. Only document pins can be cards."
-  showAsCard: Boolean
-
-  "Sort order among the key documents of the home."
-  cardSortOrder: Float
-}
-
-"Input for updating a pinned resource row."
-input TeamPinnedResourceUpdateInput {
-  "Move the pin to this section, or null to leave the pin without a section. A pin that is not a card and has no section goes in the team home's top section."
-  sectionId: String
-
-  "Sort order among pins with the same team and section."
-  sortOrder: Float
-
-  "Show the pin as a card under the home's key documents (true) or as a row (false). Only document pins can be cards."
-  showAsCard: Boolean
-
-  "Sort order among the key documents of the home, or null to order the card by its sort order."
-  cardSortOrder: Float
-}
-
 "Team operation response."
 type TeamPayload {
   "Synchronization cursor used by Linear clients. External integrations can ignore this field."
@@ -30150,6 +30060,96 @@ type TeamArchivePayload implements ArchivePayload {
 
   "The resource after the operation, when returned. This can be null when the mutation does not return a resource, including after deletion. Check `success` for the operation's result."
   entity: Team
+}
+
+"The result of a team resource section mutation."
+type TeamResourceSectionPayload {
+  "Synchronization cursor used by Linear clients. External integrations can ignore this field."
+  lastSyncId: Float!
+
+  "The section that was created or updated."
+  teamResourceSection: TeamResourceSection
+
+  "Whether the operation succeeded."
+  success: Boolean!
+}
+
+"Input for creating a team resource section on a team home."
+input TeamResourceSectionCreateInput {
+  "Optional id in UUID v4 format; generated if omitted."
+  id: String
+
+  "The team whose home page will show this section."
+  teamId: String!
+
+  "The section title."
+  title: String!
+
+  "Sort order among sections on the team home."
+  sortOrder: Float
+}
+
+"Input for updating a team resource section."
+input TeamResourceSectionUpdateInput {
+  "The section title."
+  title: String
+
+  "Sort order among sections on the team home."
+  sortOrder: Float
+}
+
+"The result of a team pinned resource mutation."
+type TeamPinnedResourcePayload {
+  "Synchronization cursor used by Linear clients. External integrations can ignore this field."
+  lastSyncId: Float!
+
+  "The pin that was created or updated."
+  teamPinnedResource: TeamPinnedResource
+
+  "Whether the operation succeeded."
+  success: Boolean!
+}
+
+"Input for creating a team pinned resource."
+input TeamPinnedResourceCreateInput {
+  "Optional id in UUID v4 format; generated if omitted."
+  id: String
+
+  "The team home to pin on."
+  teamId: String!
+
+  "Pin this document. Exactly one of documentId or entityExternalLinkId must be set."
+  documentId: String
+
+  "Pin this external link. Exactly one of documentId or entityExternalLinkId must be set."
+  entityExternalLinkId: String
+
+  "Optional section on that team home to place the pin under. Without one, a pin that is not a card goes in the team home's top section."
+  sectionId: String
+
+  "Explicit sort order within the team/section scope."
+  sortOrder: Float
+
+  "Whether to show the pin as a card under the home's key documents instead of a row. Only document pins can be cards."
+  showAsCard: Boolean
+
+  "Sort order among the key documents of the home."
+  cardSortOrder: Float
+}
+
+"Input for updating a pinned resource row."
+input TeamPinnedResourceUpdateInput {
+  "Move the pin to this section, or null to leave the pin without a section. A pin that is not a card and has no section goes in the team home's top section."
+  sectionId: String
+
+  "Sort order among pins with the same team and section."
+  sortOrder: Float
+
+  "Show the pin as a card under the home's key documents (true) or as a row (false). Only document pins can be cards."
+  showAsCard: Boolean
+
+  "Sort order among the key documents of the home, or null to order the card by its sort order."
+  cardSortOrder: Float
 }
 
 "The result of a template mutation."
