@@ -24,6 +24,7 @@ class DocumentFilterInput
 		public ?ReleaseFilterInput $release = null,
 		public ?NullableDocumentFilterInput $parentDocument = null,
 		public ?NullableUserFilterInput $personalUser = null,
+		public ?UserCollectionFilterInput $sharedWith = null,
 		public ?BooleanComparatorInput $isWorkspaceLevel = null,
 		/** @var iterable<DocumentFilterInput>|Collection<int, DocumentFilterInput> */
 		public ?iterable $and = null,

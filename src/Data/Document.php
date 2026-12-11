@@ -26,6 +26,8 @@ class Document extends Data implements Node
 		public Optional|UserConnection $subscribers,
 		public Optional|string $url,
 		public Optional|bool $isWorkspaceLevel,
+		/** @var Collection<int, DocumentSharedUser> */
+		public Optional|Collection $sharedWith,
 		/** @var Collection<int, TeamPinnedResource> */
 		public Optional|Collection $teamPinnedResources,
 		#[LinearDate]

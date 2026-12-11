@@ -1,1 +1,4 @@
-The schema changed, but only in ways that do not affect the generated types.
+### Added or widened
+
+- An optional field sharedWith on input type DocumentFilter was added.
+- An optional field sharedWith on input type NullableDocumentFilter was added.

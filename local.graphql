@@ -1506,6 +1506,9 @@ type Document implements Node {
   "What people who can open a document in a public team, or in a project with a public team, but are not members of its teams can do with it: edit, comment, or view. Never above general access. Null means the same as general access, and is always null on a personal document."
   workspaceAccess: DocumentShareRole
 
+  "The users the document is shared with and their roles. Editors come first, then commenters, then viewers, each in the order they were added. Sharing with a user gives them access on top of the document's general access. The owner of a personal document is its `personalUser` and is not listed."
+  sharedWith: [DocumentSharedUser!]!
+
   "References to team homes where the document is pinned."
   teamPinnedResources: [TeamPinnedResource!]!
 }
@@ -5818,6 +5821,9 @@ input DocumentFilter {
   "Filters that the user owning the personal space of a personal document must satisfy. Use `null: false` for personal documents."
   personalUser: NullableUserFilter
 
+  "Filters that the users the document is shared with must satisfy, at any role. The owner of a personal document is not one of them."
+  sharedWith: UserCollectionFilter
+
   "Conditions on whether the document is at the workspace level. Use `eq: true` for workspace documents and `eq: false` to leave them out."
   isWorkspaceLevel: BooleanComparator
 
@@ -6023,6 +6029,9 @@ input NullableDocumentFilter {
 
   "Filters that the user owning the personal space of a personal document must satisfy. Use `null: false` for personal documents."
   personalUser: NullableUserFilter
+
+  "Filters that the users the document is shared with must satisfy, at any role. The owner of a personal document is not one of them."
+  sharedWith: UserCollectionFilter
 
   "Conditions on whether the document is at the workspace level. Use `eq: true` for workspace documents and `eq: false` to leave them out."
   isWorkspaceLevel: BooleanComparator
@@ -12937,6 +12946,15 @@ enum DocumentShareRole {
   view
 }
 
+"A user a document is shared with, and their role on it."
+type DocumentSharedUser {
+  "The user the document is shared with."
+  user: User!
+
+  "What the user can do with the document."
+  role: DocumentShareRole!
+}
+
 "A page of results. Read `nodes` for the resources, or `edges` if you also need a cursor for each result. Use `pageInfo` to fetch further pages; a connection may contain fewer results than the requested page size."
 type WorkflowDefinitionConnection {
   "The page's results paired with their cursors."
@@ -19685,6 +19703,9 @@ type DocumentSearchResult implements Node {
   "What people who can open a document in a public team, or in a project with a public team, but are not members of its teams can do with it: edit, comment, or view. Never above general access. Null means the same as general access, and is always null on a personal document."
   workspaceAccess: DocumentShareRole
 
+  "The users the document is shared with and their roles. Editors come first, then commenters, then viewers, each in the order they were added. Sharing with a user gives them access on top of the document's general access. The owner of a personal document is its `personalUser` and is not listed."
+  sharedWith: [DocumentSharedUser!]!
+
   "References to team homes where the document is pinned."
   teamPinnedResources: [TeamPinnedResource!]!
 
@@ -24260,7 +24281,7 @@ type Mutation {
     input: ReleaseUpdateByPipelineInputBase!
   ): AccessKeyReleasePayload!
 
-  "Creates a new release stage in a pipeline. Non-started stages must use default names and colors and are unique by type; creating a canonical duplicate returns the existing stage. Started stages can optionally be frozen, but at least one non-frozen started stage must remain."
+  "Creates a new release stage in a pipeline. Continuous pipelines accept only the completed stage. Non-started stages must use default names and colors and are unique by type; creating a canonical duplicate returns the existing stage. Started stages can optionally be frozen, but at least one non-frozen started stage must remain."
   releaseStageCreate(
     "The ReleaseStage object to create."
     input: ReleaseStageCreateInput!
@@ -24281,7 +24302,7 @@ type Mutation {
     id: String!
   ): ReleaseStageArchivePayload!
 
-  "Unarchives a release stage."
+  "Unarchives a release stage. Continuous pipelines accept only the completed stage."
   releaseStageUnarchive(
     "The identifier of the release stage to unarchive."
     id: String!
@@ -29536,7 +29557,7 @@ type ReleaseStagePayload {
   success: Boolean!
 }
 
-"The stage name, display color, type, and position within a pipeline. Custom stages use the started type. Other types use the pipeline’s standard names and colors; only started stages can be frozen."
+"The stage name, display color, type, and position within a pipeline. Custom stages use the started type. Other types use the pipeline’s standard names and colors; only started stages can be frozen. Continuous pipelines accept only the completed stage."
 input ReleaseStageCreateInput {
   "The identifier in UUID v4 format. If none is provided, the backend will generate one."
   id: String
