@@ -17236,7 +17236,7 @@ type AgentSkill implements Node {
   "The user who created the skill."
   creator: User!
 
-  "Whether a skill without a team is shared across the workspace. When false and teamId is null, only the owner can use it."
+  "Whether a skill without a team is shared across the workspace. When false and teamId is null, only the owner can use it. Has no effect on team skills, which everyone with access to the team can use."
   shared: Boolean!
 
   "The skill instructions in markdown format."
@@ -25388,7 +25388,7 @@ input CommentCreateInput {
   "The UUID of the post to discuss. A post has one root discussion thread; use its root comment as parentId when adding a reply."
   postId: String
 
-  "The UUID of the DocumentContent to discuss, such as a document’s content or an issue description. Supply this instead of another parent resource; it is a content ID, not the enclosing document’s UUID."
+  "The UUID of the DocumentContent to discuss, such as a document’s content or an issue description. Supply this instead of another parent resource; it is a content ID, not the enclosing document’s UUID. A new thread on document content must highlight text, so API clients can only reply to existing threads here by also setting parentId."
   documentContentId: String
 
   "The project to associate the comment with. Can be a UUID or project identifier (e.g., 'P-LIN-123')."
@@ -30660,6 +30660,7 @@ enum UserFlagType {
   pinnedDocumentsEmptyStateDismissed
   homeCardsEmptyStateDismissed
   privateDocumentMentionToastDismissed
+  addToChatShortcutUsed
   all
 }
 
