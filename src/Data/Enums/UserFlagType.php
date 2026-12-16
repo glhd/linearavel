@@ -71,5 +71,6 @@ enum UserFlagType: string
 	case homeCardsEmptyStateDismissed = 'homeCardsEmptyStateDismissed';
 	case privateDocumentMentionToastDismissed = 'privateDocumentMentionToastDismissed';
 	case addToChatShortcutUsed = 'addToChatShortcutUsed';
+	case workbenchConnectDeviceDismissed = 'workbenchConnectDeviceDismissed';
 	case all = 'all';
 }

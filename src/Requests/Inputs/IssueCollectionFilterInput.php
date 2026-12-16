@@ -18,6 +18,7 @@ class IssueCollectionFilterInput
 		public ?EstimateComparatorInput $estimate = null,
 		public ?NullableDateComparatorInput $startedAt = null,
 		public ?NullableDateComparatorInput $triagedAt = null,
+		public ?NullableTeamFilterInput $triagedFromTeam = null,
 		public ?NullableDateComparatorInput $completedAt = null,
 		public ?NullableDateComparatorInput $canceledAt = null,
 		public ?NullableDateComparatorInput $slaBreachesAt = null,
