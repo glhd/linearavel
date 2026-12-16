@@ -2880,6 +2880,9 @@ input IssueFilter {
   "Conditions on when the issue was archived. Also set includeArchived on the query; a filter alone does not include records excluded by the query’s archive setting."
   archivedAt: NullableDateComparator
 
+  "Whether the issue is in the trash. Issues that are not trashed, including archived ones, match eq: false. Trashed issues are archived, so also set includeArchived on the query to find them."
+  trashed: BooleanComparator
+
   "Conditions on when the issue was automatically closed after inactivity. The value is cleared when its status changes."
   autoClosedAt: NullableDateComparator
 
@@ -3553,6 +3556,9 @@ input IssueCollectionFilter {
   "Conditions on when the issue was archived. Also set includeArchived on the query; a filter alone does not include records excluded by the query’s archive setting."
   archivedAt: NullableDateComparator
 
+  "Whether the issue is in the trash. Issues that are not trashed, including archived ones, match eq: false. Trashed issues are archived, so also set includeArchived on the query to find them."
+  trashed: BooleanComparator
+
   "Conditions on when the issue was automatically closed after inactivity. The value is cleared when its status changes."
   autoClosedAt: NullableDateComparator
 
@@ -3984,6 +3990,9 @@ input NullableIssueFilter {
 
   "Conditions on when the issue was archived. Also set includeArchived on the query; a filter alone does not include records excluded by the query’s archive setting."
   archivedAt: NullableDateComparator
+
+  "Whether the issue is in the trash. Issues that are not trashed, including archived ones, match eq: false. Trashed issues are archived, so also set includeArchived on the query to find them."
+  trashed: BooleanComparator
 
   "Conditions on when the issue was automatically closed after inactivity. The value is cleared when its status changes."
   autoClosedAt: NullableDateComparator
@@ -9722,10 +9731,10 @@ type ViewPreferencesValues {
   "Sort direction: asc for ascending or desc for descending."
   viewOrderingDirection: String
 
-  "The issue grouping. Values: sla, focus, assignee, delegate, workflowState, workflowStateType, priority, project, projectMilestone, cycle, team, rootIssue, label, labelGroup, customer, release, releaseDay, activityDate, none."
+  "The issue grouping. Values: sla, focus, assignee, delegate, workflowState, workflowStateType, priority, estimate, project, projectMilestone, cycle, team, rootIssue, label, labelGroup, customer, release, releaseDay, activityDate, none."
   issueGrouping: String
 
-  "The issue sub-grouping. Values: sla, focus, assignee, delegate, workflowState, workflowStateType, priority, project, projectMilestone, cycle, team, rootIssue, label, labelGroup, customer, release, releaseDay, activityDate, none."
+  "The issue sub-grouping. Values: sla, focus, assignee, delegate, workflowState, workflowStateType, priority, estimate, project, projectMilestone, cycle, team, rootIssue, label, labelGroup, customer, release, releaseDay, activityDate, none."
   issueSubGrouping: String
 
   "How sub-issues appear in the hierarchy: none displays issues without nesting, showAll includes all sub-issues, and showMatching includes only sub-issues matching the view’s filters. This controls presentation rather than changing parent relationships."
@@ -28062,7 +28071,7 @@ type JiraProjectMigrationError {
 
 "Why one project of a Jira project migration failed its checks."
 enum JiraProjectMigrationErrorCode {
-  "The project has no import and no sync, no team, a new team without an import, or not exactly one of an ID and a key."
+  "The project has invalid status mappings, no import and no sync, no team, a new team without an import, or not exactly one of an ID and a key."
   invalidOptions
 
   "The project appears more than once in the migration."
@@ -28196,6 +28205,42 @@ enum ImportUsersOption {
 input JiraProjectMigrateSyncInput {
   "Use bidirectional to create issues from either Linear or Jira, or jiraToLinear to create issues from Jira only. Both modes sync changes to already linked issues back to Jira. The legacyJiraToLinear mode is not accepted for a new migration."
   syncDirection: JiraSyncDirection!
+
+  "How to sync Jira and Linear issue statuses. Omit to keep the default matching behavior."
+  issueStatusMapping: JiraMigrationStatusMappingInput
+
+  "How to sync Jira epic statuses and Linear project statuses. Omit to keep the default matching behavior."
+  projectStatusMapping: JiraMigrationStatusMappingInput
+}
+
+"Choose how to match statuses and optionally override individual matches in either direction. Linear issue status IDs require an existing team. For new teams, use workspace project status IDs. Each direction accepts up to 250 distinct sources."
+input JiraMigrationStatusMappingInput {
+  "Omit or pass null to use generated matches when enabled and available, otherwise legacy matching. Set false to force legacy matching for statuses without overrides. Set true to request generated matches explicitly. True requires generation to be available and cannot be combined with custom entries. Generation runs after linking and does not change the initial import."
+  useGenerated: Boolean
+
+  "Overrides from Jira to Linear. These also set the initial status of imported issues or epics. Statuses without an override use the normal import rules."
+  jiraToLinear: [JiraMigrationFromJiraInput!]
+
+  "Overrides from Linear to Jira. Omit for no overrides in this direction."
+  linearToJira: [JiraMigrationToJiraInput!]
+}
+
+"The Linear status to use when a Jira status changes."
+input JiraMigrationFromJiraInput {
+  "The exact Jira status name."
+  jiraStatusName: String!
+
+  "The Linear status ID. Omit or pass null to use the default status matching during import and sync."
+  linearStatusId: String
+}
+
+"The Jira status to use when a Linear status changes."
+input JiraMigrationToJiraInput {
+  "The Linear status ID."
+  linearStatusId: String!
+
+  "The exact Jira status name. Omit or pass null to use the default status matching during sync."
+  jiraStatusName: String
 }
 
 "Return type for notification mutations."

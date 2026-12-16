@@ -23,6 +23,7 @@ class NullableIssueFilterInput
 		public ?NullableDateComparatorInput $canceledAt = null,
 		public ?NullableDateComparatorInput $slaBreachesAt = null,
 		public ?NullableDateComparatorInput $archivedAt = null,
+		public ?BooleanComparatorInput $trashed = null,
 		public ?NullableDateComparatorInput $autoClosedAt = null,
 		public ?NullableDateComparatorInput $autoArchivedAt = null,
 		public ?NullableDateComparatorInput $addedToCycleAt = null,
