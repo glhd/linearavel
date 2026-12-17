@@ -24,6 +24,8 @@ class Document extends Data implements Node
 		public Optional|float $sortOrder,
 		public Optional|CommentConnection $comments,
 		public Optional|UserConnection $subscribers,
+		/** @var Collection<int, DocumentHeading> */
+		public Optional|Collection $headings,
 		public Optional|string $url,
 		public Optional|bool $isWorkspaceLevel,
 		/** @var Collection<int, DocumentSharedUser> */

@@ -1,5 +1,14 @@
-"A notification subscription scoped to a specific customer. The subscriber receives notifications for events related to this customer, such as new customer needs or ownership changes."
-type CustomerNotificationSubscription implements NotificationSubscription & Entity & Node {
+"A notification related to an issue, such as assignment, comment, mention, status change, or priority change."
+type IssueNotification implements Notification & Entity & Node {
+  "Related comment ID. Null if the notification is not related to a comment."
+  commentId: String
+
+  "Related parent comment ID. Null if the notification is not related to a comment."
+  parentCommentId: String
+
+  "Name of the reaction emoji related to the notification."
+  reactionEmoji: String
+
   "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
   id: ID!
 
@@ -12,51 +21,57 @@ type CustomerNotificationSubscription implements NotificationSubscription & Enti
   "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
   archivedAt: DateTime
 
-  "The user who will receive notifications from this subscription."
-  subscriber: User!
+  "Notification type. Determines the kind of event that triggered this notification and which associated entity fields will be populated."
+  type: String!
 
-  "The customer subscribed to. Null if the subscriber can no longer access it."
-  customer: Customer
+  "The user that caused the notification. Null if the notification was triggered by a non-user actor such as an integration, external user, or system event."
+  actor: User
 
-  "The custom view that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  customView: CustomView
+  "The external user that caused the notification. Populated when the notification was triggered by an external user (e.g., a commenter from a connected integration like Slack or GitHub) rather than a Linear workspace member."
+  externalUserActor: ExternalUser
 
-  "The cycle that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  cycle: Cycle
+  "The recipient user of this notification."
+  user: User!
 
-  "The issue label that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  label: IssueLabel
+  "The time at which the user marked the notification as read. Null if the notification is unread."
+  readAt: DateTime
 
-  "The project that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  project: Project
+  "The time at which an email reminder for this notification was sent to the user. Null if no email reminder has been sent."
+  emailedAt: DateTime
 
-  "The initiative that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  initiative: Initiative
+  "The time until which a notification is snoozed. After this time, the notification reappears in the user's inbox. Null if the notification is not currently snoozed."
+  snoozedUntilAt: DateTime
 
-  "The team that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  team: Team
+  "The time at which a notification was unsnoozed. Null if the notification has not been unsnoozed."
+  unsnoozedAt: DateTime
 
-  "The user that this notification subscription is scoped to, for user-specific view subscriptions. Null if the subscription targets a different entity type."
-  user: User
+  "The category of the notification."
+  category: NotificationCategory!
 
-  "The type of contextual view (e.g., active issues, backlog) that further scopes a team notification subscription. Null if the subscription is not associated with a specific view type."
-  contextViewType: ContextViewType
+  "The bot that caused the notification."
+  botActor: ActorBot
 
-  "The type of user-specific view that further scopes a user notification subscription. Null if the subscription is not associated with a user view type."
-  userContextViewType: UserContextViewType
+  "Related issue ID."
+  issueId: String!
 
-  "Whether the subscription is active. When inactive, no notifications are generated from this subscription even though it still exists."
-  active: Boolean!
+  "The issue related to the notification."
+  issue: Issue!
 
-  "Whether initiative update notifications also include updates from sub-initiatives. Applies only when initiative updates are enabled and the workspace supports sub-initiatives."
-  includeSubInitiativeUpdates: Boolean!
+  "The comment related to the notification."
+  comment: Comment
 
-  "The notification event types that this subscription will deliver to the subscriber."
-  notificationSubscriptionTypes: [String!]!
+  "The parent comment related to the notification, if a notification is a reply comment notification."
+  parentComment: Comment
+
+  "The team related to the issue notification."
+  team: Team!
+
+  "The notification preferences that caused this notification to be sent."
+  subscriptions: [NotificationSubscription!]
 }
 
-"A user’s subscription to events for one entity or view. Matching events can generate notifications while the subscription is active; the user’s notification preferences control how those notifications are delivered. The concrete subscription type identifies its target."
-interface NotificationSubscription implements Entity & Node {
+"An activity notification sent to a workspace member. Its concrete type identifies the related entity, while type identifies the event that occurred. Read, snooze, and archive states belong to the recipient. The inbox can group several related notifications into one item."
+interface Notification implements Entity & Node {
   "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
   id: ID!
 
@@ -69,44 +84,35 @@ interface NotificationSubscription implements Entity & Node {
   "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
   archivedAt: DateTime
 
-  "The user who will receive notifications from this subscription."
-  subscriber: User!
+  "Notification type. Determines the kind of event that triggered this notification and which associated entity fields will be populated."
+  type: String!
 
-  "The customer that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  customer: Customer
+  "The user that caused the notification. Null if the notification was triggered by a non-user actor such as an integration, external user, or system event."
+  actor: User
 
-  "The custom view that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  customView: CustomView
+  "The external user that caused the notification. Populated when the notification was triggered by an external user (e.g., a commenter from a connected integration like Slack or GitHub) rather than a Linear workspace member."
+  externalUserActor: ExternalUser
 
-  "The cycle that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  cycle: Cycle
+  "The recipient user of this notification."
+  user: User!
 
-  "The issue label that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  label: IssueLabel
+  "The time at which the user marked the notification as read. Null if the notification is unread."
+  readAt: DateTime
 
-  "The project that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  project: Project
+  "The time at which an email reminder for this notification was sent to the user. Null if no email reminder has been sent."
+  emailedAt: DateTime
 
-  "The initiative that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  initiative: Initiative
+  "The time until which a notification is snoozed. After this time, the notification reappears in the user's inbox. Null if the notification is not currently snoozed."
+  snoozedUntilAt: DateTime
 
-  "The team that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  team: Team
+  "The time at which a notification was unsnoozed. Null if the notification has not been unsnoozed."
+  unsnoozedAt: DateTime
 
-  "The user that this notification subscription is scoped to, for user-specific view subscriptions. Null if the subscription targets a different entity type."
-  user: User
+  "The category of the notification."
+  category: NotificationCategory!
 
-  "The type of contextual view (e.g., active issues, backlog) that further scopes a team notification subscription. Null if the subscription is not associated with a specific view type."
-  contextViewType: ContextViewType
-
-  "The type of user-specific view that further scopes a user notification subscription. Null if the subscription is not associated with a user view type."
-  userContextViewType: UserContextViewType
-
-  "Whether the subscription is active. When inactive, no notifications are generated from this subscription even though it still exists."
-  active: Boolean!
-
-  "Whether initiative update notifications also include updates from sub-initiatives. Applies only when initiative updates are enabled and the workspace supports sub-initiatives."
-  includeSubInitiativeUpdates: Boolean!
+  "The bot that caused the notification."
+  botActor: ActorBot
 }
 
 "A workspace resource with a stable ID and lifecycle timestamps. An archived resource still exists, but is normally omitted from lists unless `includeArchived` is true."
@@ -1487,6 +1493,9 @@ type Document implements Node {
 
   "The document’s current body as Markdown, or null if no content is stored. Metadata such as title and owner is returned separately on the document."
   content: String
+
+  "The headings in the document's content, in document order, each with a link that opens the document at that heading. Use these links to link to a section of the document. A link keeps working when someone edits the heading in the editor, but changing a heading's text through a Markdown content update gives it a new link. Empty when the document has no headings."
+  headings: [DocumentHeading!]!
 
   "The UUID of the document’s separate content record. Use this ID for document-content history or comments attached to the content, rather than the document’s own UUID. Null if no content record exists."
   documentContentId: String
@@ -12952,6 +12961,18 @@ type ProjectRelation implements Node {
   user: User
 }
 
+"A heading in a document, with a link that opens the document at that heading."
+type DocumentHeading {
+  "The heading's text."
+  title: String!
+
+  "The heading's level, from 1 for the largest heading to 6 for the smallest."
+  level: Int!
+
+  "A link that opens the document at this heading. It is the same link that the heading's Copy link action gives."
+  url: String!
+}
+
 "What a user can do with a document: edit, comment, or view."
 enum DocumentShareRole {
   "The user can read, edit, and comment on the document."
@@ -13616,522 +13637,6 @@ enum IdentityProviderType {
   webForms
 }
 
-"A notification subscription scoped to a specific custom view. The subscriber receives notifications for events matching the custom view's filter criteria."
-type CustomViewNotificationSubscription implements NotificationSubscription & Entity & Node {
-  "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
-  id: ID!
-
-  "The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time."
-  createdAt: DateTime!
-
-  "When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp."
-  updatedAt: DateTime!
-
-  "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
-  archivedAt: DateTime
-
-  "The user who will receive notifications from this subscription."
-  subscriber: User!
-
-  "The customer that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  customer: Customer
-
-  "The custom view subscribed to. Null if the subscriber can no longer access it."
-  customView: CustomView
-
-  "The cycle that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  cycle: Cycle
-
-  "The issue label that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  label: IssueLabel
-
-  "The project that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  project: Project
-
-  "The initiative that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  initiative: Initiative
-
-  "The team that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  team: Team
-
-  "The user that this notification subscription is scoped to, for user-specific view subscriptions. Null if the subscription targets a different entity type."
-  user: User
-
-  "The type of contextual view (e.g., active issues, backlog) that further scopes a team notification subscription. Null if the subscription is not associated with a specific view type."
-  contextViewType: ContextViewType
-
-  "The type of user-specific view that further scopes a user notification subscription. Null if the subscription is not associated with a user view type."
-  userContextViewType: UserContextViewType
-
-  "Whether the subscription is active. When inactive, no notifications are generated from this subscription even though it still exists."
-  active: Boolean!
-
-  "Whether initiative update notifications also include updates from sub-initiatives. Applies only when initiative updates are enabled and the workspace supports sub-initiatives."
-  includeSubInitiativeUpdates: Boolean!
-
-  "The notification event types that this subscription will deliver to the subscriber."
-  notificationSubscriptionTypes: [String!]!
-}
-
-"A notification subscription scoped to a specific cycle. The subscriber receives notifications for events related to issues in this cycle."
-type CycleNotificationSubscription implements NotificationSubscription & Entity & Node {
-  "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
-  id: ID!
-
-  "The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time."
-  createdAt: DateTime!
-
-  "When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp."
-  updatedAt: DateTime!
-
-  "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
-  archivedAt: DateTime
-
-  "The user who will receive notifications from this subscription."
-  subscriber: User!
-
-  "The customer that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  customer: Customer
-
-  "The custom view that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  customView: CustomView
-
-  "The cycle subscribed to. Null if the subscriber can no longer access it."
-  cycle: Cycle
-
-  "The issue label that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  label: IssueLabel
-
-  "The project that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  project: Project
-
-  "The initiative that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  initiative: Initiative
-
-  "The team that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  team: Team
-
-  "The user that this notification subscription is scoped to, for user-specific view subscriptions. Null if the subscription targets a different entity type."
-  user: User
-
-  "The type of contextual view (e.g., active issues, backlog) that further scopes a team notification subscription. Null if the subscription is not associated with a specific view type."
-  contextViewType: ContextViewType
-
-  "The type of user-specific view that further scopes a user notification subscription. Null if the subscription is not associated with a user view type."
-  userContextViewType: UserContextViewType
-
-  "Whether the subscription is active. When inactive, no notifications are generated from this subscription even though it still exists."
-  active: Boolean!
-
-  "Whether initiative update notifications also include updates from sub-initiatives. Applies only when initiative updates are enabled and the workspace supports sub-initiatives."
-  includeSubInitiativeUpdates: Boolean!
-
-  "The notification event types that this subscription will deliver to the subscriber."
-  notificationSubscriptionTypes: [String!]!
-}
-
-"A notification subscription scoped to a specific issue label. The subscriber receives notifications for events related to issues with this label."
-type LabelNotificationSubscription implements NotificationSubscription & Entity & Node {
-  "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
-  id: ID!
-
-  "The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time."
-  createdAt: DateTime!
-
-  "When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp."
-  updatedAt: DateTime!
-
-  "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
-  archivedAt: DateTime
-
-  "The user who will receive notifications from this subscription."
-  subscriber: User!
-
-  "The customer that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  customer: Customer
-
-  "The custom view that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  customView: CustomView
-
-  "The cycle that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  cycle: Cycle
-
-  "The label subscribed to. Null if the subscriber can no longer access it."
-  label: IssueLabel
-
-  "The project that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  project: Project
-
-  "The initiative that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  initiative: Initiative
-
-  "The team that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  team: Team
-
-  "The user that this notification subscription is scoped to, for user-specific view subscriptions. Null if the subscription targets a different entity type."
-  user: User
-
-  "The type of contextual view (e.g., active issues, backlog) that further scopes a team notification subscription. Null if the subscription is not associated with a specific view type."
-  contextViewType: ContextViewType
-
-  "The type of user-specific view that further scopes a user notification subscription. Null if the subscription is not associated with a user view type."
-  userContextViewType: UserContextViewType
-
-  "Whether the subscription is active. When inactive, no notifications are generated from this subscription even though it still exists."
-  active: Boolean!
-
-  "Whether initiative update notifications also include updates from sub-initiatives. Applies only when initiative updates are enabled and the workspace supports sub-initiatives."
-  includeSubInitiativeUpdates: Boolean!
-
-  "The notification event types that this subscription will deliver to the subscriber."
-  notificationSubscriptionTypes: [String!]!
-}
-
-"A notification subscription scoped to a specific project. The subscriber receives notifications for events related to this project, such as updates, comments, and membership changes."
-type ProjectNotificationSubscription implements NotificationSubscription & Entity & Node {
-  "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
-  id: ID!
-
-  "The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time."
-  createdAt: DateTime!
-
-  "When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp."
-  updatedAt: DateTime!
-
-  "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
-  archivedAt: DateTime
-
-  "The user who will receive notifications from this subscription."
-  subscriber: User!
-
-  "The customer that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  customer: Customer
-
-  "The custom view that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  customView: CustomView
-
-  "The cycle that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  cycle: Cycle
-
-  "The issue label that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  label: IssueLabel
-
-  "The project subscribed to. Null if the subscriber can no longer access it."
-  project: Project
-
-  "The initiative that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  initiative: Initiative
-
-  "The team that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  team: Team
-
-  "The user that this notification subscription is scoped to, for user-specific view subscriptions. Null if the subscription targets a different entity type."
-  user: User
-
-  "The type of contextual view (e.g., active issues, backlog) that further scopes a team notification subscription. Null if the subscription is not associated with a specific view type."
-  contextViewType: ContextViewType
-
-  "The type of user-specific view that further scopes a user notification subscription. Null if the subscription is not associated with a user view type."
-  userContextViewType: UserContextViewType
-
-  "Whether the subscription is active. When inactive, no notifications are generated from this subscription even though it still exists."
-  active: Boolean!
-
-  "Whether initiative update notifications also include updates from sub-initiatives. Applies only when initiative updates are enabled and the workspace supports sub-initiatives."
-  includeSubInitiativeUpdates: Boolean!
-
-  "The notification event types that this subscription will deliver to the subscriber."
-  notificationSubscriptionTypes: [String!]!
-}
-
-"A notification subscription scoped to a specific initiative. The subscriber receives notifications for events related to this initiative, such as updates, comments, and ownership changes."
-type InitiativeNotificationSubscription implements NotificationSubscription & Entity & Node {
-  "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
-  id: ID!
-
-  "The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time."
-  createdAt: DateTime!
-
-  "When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp."
-  updatedAt: DateTime!
-
-  "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
-  archivedAt: DateTime
-
-  "The user who will receive notifications from this subscription."
-  subscriber: User!
-
-  "The customer that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  customer: Customer
-
-  "The custom view that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  customView: CustomView
-
-  "The cycle that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  cycle: Cycle
-
-  "The issue label that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  label: IssueLabel
-
-  "The project that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  project: Project
-
-  "The initiative subscribed to. Null if the subscriber can no longer access it."
-  initiative: Initiative
-
-  "The team that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  team: Team
-
-  "The user that this notification subscription is scoped to, for user-specific view subscriptions. Null if the subscription targets a different entity type."
-  user: User
-
-  "The type of contextual view (e.g., active issues, backlog) that further scopes a team notification subscription. Null if the subscription is not associated with a specific view type."
-  contextViewType: ContextViewType
-
-  "The type of user-specific view that further scopes a user notification subscription. Null if the subscription is not associated with a user view type."
-  userContextViewType: UserContextViewType
-
-  "Whether the subscription is active. When inactive, no notifications are generated from this subscription even though it still exists."
-  active: Boolean!
-
-  "Whether initiative update notifications also include updates from sub-initiatives. Applies only when initiative updates are enabled and the workspace supports sub-initiatives."
-  includeSubInitiativeUpdates: Boolean!
-
-  "The notification event types that this subscription will deliver to the subscriber."
-  notificationSubscriptionTypes: [String!]!
-}
-
-"A notification subscription scoped to a specific team. The subscriber receives notifications for events related to issues and activity in this team."
-type TeamNotificationSubscription implements NotificationSubscription & Entity & Node {
-  "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
-  id: ID!
-
-  "The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time."
-  createdAt: DateTime!
-
-  "When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp."
-  updatedAt: DateTime!
-
-  "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
-  archivedAt: DateTime
-
-  "The user who will receive notifications from this subscription."
-  subscriber: User!
-
-  "The customer that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  customer: Customer
-
-  "The custom view that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  customView: CustomView
-
-  "The cycle that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  cycle: Cycle
-
-  "The issue label that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  label: IssueLabel
-
-  "The project that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  project: Project
-
-  "The initiative that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  initiative: Initiative
-
-  "The team subscribed to. Null if the subscriber can no longer access it."
-  team: Team
-
-  "The user that this notification subscription is scoped to, for user-specific view subscriptions. Null if the subscription targets a different entity type."
-  user: User
-
-  "The type of contextual view (e.g., active issues, backlog) that further scopes a team notification subscription. Null if the subscription is not associated with a specific view type."
-  contextViewType: ContextViewType
-
-  "The type of user-specific view that further scopes a user notification subscription. Null if the subscription is not associated with a user view type."
-  userContextViewType: UserContextViewType
-
-  "Whether the subscription is active. When inactive, no notifications are generated from this subscription even though it still exists."
-  active: Boolean!
-
-  "Whether initiative update notifications also include updates from sub-initiatives. Applies only when initiative updates are enabled and the workspace supports sub-initiatives."
-  includeSubInitiativeUpdates: Boolean!
-
-  "The notification event types that this subscription will deliver to the subscriber."
-  notificationSubscriptionTypes: [String!]!
-}
-
-"A notification subscription scoped to a specific user view. The subscriber receives notifications for events in the context of a particular user's activity view."
-type UserNotificationSubscription implements NotificationSubscription & Entity & Node {
-  "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
-  id: ID!
-
-  "The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time."
-  createdAt: DateTime!
-
-  "When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp."
-  updatedAt: DateTime!
-
-  "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
-  archivedAt: DateTime
-
-  "The user who will receive notifications from this subscription."
-  subscriber: User!
-
-  "The customer that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  customer: Customer
-
-  "The custom view that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  customView: CustomView
-
-  "The cycle that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  cycle: Cycle
-
-  "The issue label that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  label: IssueLabel
-
-  "The project that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  project: Project
-
-  "The initiative that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  initiative: Initiative
-
-  "The team that this notification subscription is scoped to. Null if the subscription targets a different entity type."
-  team: Team
-
-  "The user subscribed to. Null if the subscriber can no longer access it."
-  user: User
-
-  "The type of contextual view (e.g., active issues, backlog) that further scopes a team notification subscription. Null if the subscription is not associated with a specific view type."
-  contextViewType: ContextViewType
-
-  "The type of user-specific view that further scopes a user notification subscription. Null if the subscription is not associated with a user view type."
-  userContextViewType: UserContextViewType
-
-  "Whether the subscription is active. When inactive, no notifications are generated from this subscription even though it still exists."
-  active: Boolean!
-
-  "Whether initiative update notifications also include updates from sub-initiatives. Applies only when initiative updates are enabled and the workspace supports sub-initiatives."
-  includeSubInitiativeUpdates: Boolean!
-
-  "The notification event types that this subscription will deliver to the subscriber."
-  notificationSubscriptionTypes: [String!]!
-}
-
-"A notification related to an issue, such as assignment, comment, mention, status change, or priority change."
-type IssueNotification implements Notification & Entity & Node {
-  "Related comment ID. Null if the notification is not related to a comment."
-  commentId: String
-
-  "Related parent comment ID. Null if the notification is not related to a comment."
-  parentCommentId: String
-
-  "Name of the reaction emoji related to the notification."
-  reactionEmoji: String
-
-  "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
-  id: ID!
-
-  "The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time."
-  createdAt: DateTime!
-
-  "When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp."
-  updatedAt: DateTime!
-
-  "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
-  archivedAt: DateTime
-
-  "Notification type. Determines the kind of event that triggered this notification and which associated entity fields will be populated."
-  type: String!
-
-  "The user that caused the notification. Null if the notification was triggered by a non-user actor such as an integration, external user, or system event."
-  actor: User
-
-  "The external user that caused the notification. Populated when the notification was triggered by an external user (e.g., a commenter from a connected integration like Slack or GitHub) rather than a Linear workspace member."
-  externalUserActor: ExternalUser
-
-  "The recipient user of this notification."
-  user: User!
-
-  "The time at which the user marked the notification as read. Null if the notification is unread."
-  readAt: DateTime
-
-  "The time at which an email reminder for this notification was sent to the user. Null if no email reminder has been sent."
-  emailedAt: DateTime
-
-  "The time until which a notification is snoozed. After this time, the notification reappears in the user's inbox. Null if the notification is not currently snoozed."
-  snoozedUntilAt: DateTime
-
-  "The time at which a notification was unsnoozed. Null if the notification has not been unsnoozed."
-  unsnoozedAt: DateTime
-
-  "The category of the notification."
-  category: NotificationCategory!
-
-  "The bot that caused the notification."
-  botActor: ActorBot
-
-  "Related issue ID."
-  issueId: String!
-
-  "The issue related to the notification."
-  issue: Issue!
-
-  "The comment related to the notification."
-  comment: Comment
-
-  "The parent comment related to the notification, if a notification is a reply comment notification."
-  parentComment: Comment
-
-  "The team related to the issue notification."
-  team: Team!
-
-  "The notification preferences that caused this notification to be sent."
-  subscriptions: [NotificationSubscription!]
-}
-
-"An activity notification sent to a workspace member. Its concrete type identifies the related entity, while type identifies the event that occurred. Read, snooze, and archive states belong to the recipient. The inbox can group several related notifications into one item."
-interface Notification implements Entity & Node {
-  "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
-  id: ID!
-
-  "The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time."
-  createdAt: DateTime!
-
-  "When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp."
-  updatedAt: DateTime!
-
-  "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
-  archivedAt: DateTime
-
-  "Notification type. Determines the kind of event that triggered this notification and which associated entity fields will be populated."
-  type: String!
-
-  "The user that caused the notification. Null if the notification was triggered by a non-user actor such as an integration, external user, or system event."
-  actor: User
-
-  "The external user that caused the notification. Populated when the notification was triggered by an external user (e.g., a commenter from a connected integration like Slack or GitHub) rather than a Linear workspace member."
-  externalUserActor: ExternalUser
-
-  "The recipient user of this notification."
-  user: User!
-
-  "The time at which the user marked the notification as read. Null if the notification is unread."
-  readAt: DateTime
-
-  "The time at which an email reminder for this notification was sent to the user. Null if no email reminder has been sent."
-  emailedAt: DateTime
-
-  "The time until which a notification is snoozed. After this time, the notification reappears in the user's inbox. Null if the notification is not currently snoozed."
-  snoozedUntilAt: DateTime
-
-  "The time at which a notification was unsnoozed. Null if the notification has not been unsnoozed."
-  unsnoozedAt: DateTime
-
-  "The category of the notification."
-  category: NotificationCategory!
-
-  "The bot that caused the notification."
-  botActor: ActorBot
-}
-
 "The categories of notifications a user can subscribe to."
 enum NotificationCategory {
   assignments
@@ -14151,6 +13656,60 @@ enum NotificationCategory {
   feed
   billing
   system
+}
+
+"A user’s subscription to events for one entity or view. Matching events can generate notifications while the subscription is active; the user’s notification preferences control how those notifications are delivered. The concrete subscription type identifies its target."
+interface NotificationSubscription implements Entity & Node {
+  "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
+  id: ID!
+
+  "The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time."
+  createdAt: DateTime!
+
+  "When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp."
+  updatedAt: DateTime!
+
+  "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
+  archivedAt: DateTime
+
+  "The user who will receive notifications from this subscription."
+  subscriber: User!
+
+  "The customer that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  customer: Customer
+
+  "The custom view that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  customView: CustomView
+
+  "The cycle that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  cycle: Cycle
+
+  "The issue label that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  label: IssueLabel
+
+  "The project that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  project: Project
+
+  "The initiative that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  initiative: Initiative
+
+  "The team that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  team: Team
+
+  "The user that this notification subscription is scoped to, for user-specific view subscriptions. Null if the subscription targets a different entity type."
+  user: User
+
+  "The type of contextual view (e.g., active issues, backlog) that further scopes a team notification subscription. Null if the subscription is not associated with a specific view type."
+  contextViewType: ContextViewType
+
+  "The type of user-specific view that further scopes a user notification subscription. Null if the subscription is not associated with a user view type."
+  userContextViewType: UserContextViewType
+
+  "Whether the subscription is active. When inactive, no notifications are generated from this subscription even though it still exists."
+  active: Boolean!
+
+  "Whether initiative update notifications also include updates from sub-initiatives. Applies only when initiative updates are enabled and the workspace supports sub-initiatives."
+  includeSubInitiativeUpdates: Boolean!
 }
 
 "A notification related to a project, such as being added as a member or lead, project updates, comments, or mentions on the project or its milestones."
@@ -15028,6 +14587,462 @@ type AgentSessionNotification implements Notification & Entity & Node {
 
   "The activity that produced the notification."
   agentActivityId: String
+}
+
+"A notification subscription scoped to a specific customer. The subscriber receives notifications for events related to this customer, such as new customer needs or ownership changes."
+type CustomerNotificationSubscription implements NotificationSubscription & Entity & Node {
+  "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
+  id: ID!
+
+  "The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time."
+  createdAt: DateTime!
+
+  "When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp."
+  updatedAt: DateTime!
+
+  "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
+  archivedAt: DateTime
+
+  "The user who will receive notifications from this subscription."
+  subscriber: User!
+
+  "The customer subscribed to. Null if the subscriber can no longer access it."
+  customer: Customer
+
+  "The custom view that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  customView: CustomView
+
+  "The cycle that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  cycle: Cycle
+
+  "The issue label that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  label: IssueLabel
+
+  "The project that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  project: Project
+
+  "The initiative that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  initiative: Initiative
+
+  "The team that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  team: Team
+
+  "The user that this notification subscription is scoped to, for user-specific view subscriptions. Null if the subscription targets a different entity type."
+  user: User
+
+  "The type of contextual view (e.g., active issues, backlog) that further scopes a team notification subscription. Null if the subscription is not associated with a specific view type."
+  contextViewType: ContextViewType
+
+  "The type of user-specific view that further scopes a user notification subscription. Null if the subscription is not associated with a user view type."
+  userContextViewType: UserContextViewType
+
+  "Whether the subscription is active. When inactive, no notifications are generated from this subscription even though it still exists."
+  active: Boolean!
+
+  "Whether initiative update notifications also include updates from sub-initiatives. Applies only when initiative updates are enabled and the workspace supports sub-initiatives."
+  includeSubInitiativeUpdates: Boolean!
+
+  "The notification event types that this subscription will deliver to the subscriber."
+  notificationSubscriptionTypes: [String!]!
+}
+
+"A notification subscription scoped to a specific custom view. The subscriber receives notifications for events matching the custom view's filter criteria."
+type CustomViewNotificationSubscription implements NotificationSubscription & Entity & Node {
+  "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
+  id: ID!
+
+  "The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time."
+  createdAt: DateTime!
+
+  "When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp."
+  updatedAt: DateTime!
+
+  "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
+  archivedAt: DateTime
+
+  "The user who will receive notifications from this subscription."
+  subscriber: User!
+
+  "The customer that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  customer: Customer
+
+  "The custom view subscribed to. Null if the subscriber can no longer access it."
+  customView: CustomView
+
+  "The cycle that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  cycle: Cycle
+
+  "The issue label that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  label: IssueLabel
+
+  "The project that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  project: Project
+
+  "The initiative that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  initiative: Initiative
+
+  "The team that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  team: Team
+
+  "The user that this notification subscription is scoped to, for user-specific view subscriptions. Null if the subscription targets a different entity type."
+  user: User
+
+  "The type of contextual view (e.g., active issues, backlog) that further scopes a team notification subscription. Null if the subscription is not associated with a specific view type."
+  contextViewType: ContextViewType
+
+  "The type of user-specific view that further scopes a user notification subscription. Null if the subscription is not associated with a user view type."
+  userContextViewType: UserContextViewType
+
+  "Whether the subscription is active. When inactive, no notifications are generated from this subscription even though it still exists."
+  active: Boolean!
+
+  "Whether initiative update notifications also include updates from sub-initiatives. Applies only when initiative updates are enabled and the workspace supports sub-initiatives."
+  includeSubInitiativeUpdates: Boolean!
+
+  "The notification event types that this subscription will deliver to the subscriber."
+  notificationSubscriptionTypes: [String!]!
+}
+
+"A notification subscription scoped to a specific cycle. The subscriber receives notifications for events related to issues in this cycle."
+type CycleNotificationSubscription implements NotificationSubscription & Entity & Node {
+  "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
+  id: ID!
+
+  "The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time."
+  createdAt: DateTime!
+
+  "When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp."
+  updatedAt: DateTime!
+
+  "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
+  archivedAt: DateTime
+
+  "The user who will receive notifications from this subscription."
+  subscriber: User!
+
+  "The customer that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  customer: Customer
+
+  "The custom view that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  customView: CustomView
+
+  "The cycle subscribed to. Null if the subscriber can no longer access it."
+  cycle: Cycle
+
+  "The issue label that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  label: IssueLabel
+
+  "The project that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  project: Project
+
+  "The initiative that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  initiative: Initiative
+
+  "The team that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  team: Team
+
+  "The user that this notification subscription is scoped to, for user-specific view subscriptions. Null if the subscription targets a different entity type."
+  user: User
+
+  "The type of contextual view (e.g., active issues, backlog) that further scopes a team notification subscription. Null if the subscription is not associated with a specific view type."
+  contextViewType: ContextViewType
+
+  "The type of user-specific view that further scopes a user notification subscription. Null if the subscription is not associated with a user view type."
+  userContextViewType: UserContextViewType
+
+  "Whether the subscription is active. When inactive, no notifications are generated from this subscription even though it still exists."
+  active: Boolean!
+
+  "Whether initiative update notifications also include updates from sub-initiatives. Applies only when initiative updates are enabled and the workspace supports sub-initiatives."
+  includeSubInitiativeUpdates: Boolean!
+
+  "The notification event types that this subscription will deliver to the subscriber."
+  notificationSubscriptionTypes: [String!]!
+}
+
+"A notification subscription scoped to a specific issue label. The subscriber receives notifications for events related to issues with this label."
+type LabelNotificationSubscription implements NotificationSubscription & Entity & Node {
+  "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
+  id: ID!
+
+  "The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time."
+  createdAt: DateTime!
+
+  "When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp."
+  updatedAt: DateTime!
+
+  "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
+  archivedAt: DateTime
+
+  "The user who will receive notifications from this subscription."
+  subscriber: User!
+
+  "The customer that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  customer: Customer
+
+  "The custom view that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  customView: CustomView
+
+  "The cycle that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  cycle: Cycle
+
+  "The label subscribed to. Null if the subscriber can no longer access it."
+  label: IssueLabel
+
+  "The project that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  project: Project
+
+  "The initiative that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  initiative: Initiative
+
+  "The team that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  team: Team
+
+  "The user that this notification subscription is scoped to, for user-specific view subscriptions. Null if the subscription targets a different entity type."
+  user: User
+
+  "The type of contextual view (e.g., active issues, backlog) that further scopes a team notification subscription. Null if the subscription is not associated with a specific view type."
+  contextViewType: ContextViewType
+
+  "The type of user-specific view that further scopes a user notification subscription. Null if the subscription is not associated with a user view type."
+  userContextViewType: UserContextViewType
+
+  "Whether the subscription is active. When inactive, no notifications are generated from this subscription even though it still exists."
+  active: Boolean!
+
+  "Whether initiative update notifications also include updates from sub-initiatives. Applies only when initiative updates are enabled and the workspace supports sub-initiatives."
+  includeSubInitiativeUpdates: Boolean!
+
+  "The notification event types that this subscription will deliver to the subscriber."
+  notificationSubscriptionTypes: [String!]!
+}
+
+"A notification subscription scoped to a specific project. The subscriber receives notifications for events related to this project, such as updates, comments, and membership changes."
+type ProjectNotificationSubscription implements NotificationSubscription & Entity & Node {
+  "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
+  id: ID!
+
+  "The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time."
+  createdAt: DateTime!
+
+  "When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp."
+  updatedAt: DateTime!
+
+  "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
+  archivedAt: DateTime
+
+  "The user who will receive notifications from this subscription."
+  subscriber: User!
+
+  "The customer that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  customer: Customer
+
+  "The custom view that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  customView: CustomView
+
+  "The cycle that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  cycle: Cycle
+
+  "The issue label that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  label: IssueLabel
+
+  "The project subscribed to. Null if the subscriber can no longer access it."
+  project: Project
+
+  "The initiative that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  initiative: Initiative
+
+  "The team that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  team: Team
+
+  "The user that this notification subscription is scoped to, for user-specific view subscriptions. Null if the subscription targets a different entity type."
+  user: User
+
+  "The type of contextual view (e.g., active issues, backlog) that further scopes a team notification subscription. Null if the subscription is not associated with a specific view type."
+  contextViewType: ContextViewType
+
+  "The type of user-specific view that further scopes a user notification subscription. Null if the subscription is not associated with a user view type."
+  userContextViewType: UserContextViewType
+
+  "Whether the subscription is active. When inactive, no notifications are generated from this subscription even though it still exists."
+  active: Boolean!
+
+  "Whether initiative update notifications also include updates from sub-initiatives. Applies only when initiative updates are enabled and the workspace supports sub-initiatives."
+  includeSubInitiativeUpdates: Boolean!
+
+  "The notification event types that this subscription will deliver to the subscriber."
+  notificationSubscriptionTypes: [String!]!
+}
+
+"A notification subscription scoped to a specific initiative. The subscriber receives notifications for events related to this initiative, such as updates, comments, and ownership changes."
+type InitiativeNotificationSubscription implements NotificationSubscription & Entity & Node {
+  "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
+  id: ID!
+
+  "The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time."
+  createdAt: DateTime!
+
+  "When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp."
+  updatedAt: DateTime!
+
+  "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
+  archivedAt: DateTime
+
+  "The user who will receive notifications from this subscription."
+  subscriber: User!
+
+  "The customer that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  customer: Customer
+
+  "The custom view that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  customView: CustomView
+
+  "The cycle that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  cycle: Cycle
+
+  "The issue label that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  label: IssueLabel
+
+  "The project that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  project: Project
+
+  "The initiative subscribed to. Null if the subscriber can no longer access it."
+  initiative: Initiative
+
+  "The team that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  team: Team
+
+  "The user that this notification subscription is scoped to, for user-specific view subscriptions. Null if the subscription targets a different entity type."
+  user: User
+
+  "The type of contextual view (e.g., active issues, backlog) that further scopes a team notification subscription. Null if the subscription is not associated with a specific view type."
+  contextViewType: ContextViewType
+
+  "The type of user-specific view that further scopes a user notification subscription. Null if the subscription is not associated with a user view type."
+  userContextViewType: UserContextViewType
+
+  "Whether the subscription is active. When inactive, no notifications are generated from this subscription even though it still exists."
+  active: Boolean!
+
+  "Whether initiative update notifications also include updates from sub-initiatives. Applies only when initiative updates are enabled and the workspace supports sub-initiatives."
+  includeSubInitiativeUpdates: Boolean!
+
+  "The notification event types that this subscription will deliver to the subscriber."
+  notificationSubscriptionTypes: [String!]!
+}
+
+"A notification subscription scoped to a specific team. The subscriber receives notifications for events related to issues and activity in this team."
+type TeamNotificationSubscription implements NotificationSubscription & Entity & Node {
+  "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
+  id: ID!
+
+  "The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time."
+  createdAt: DateTime!
+
+  "When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp."
+  updatedAt: DateTime!
+
+  "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
+  archivedAt: DateTime
+
+  "The user who will receive notifications from this subscription."
+  subscriber: User!
+
+  "The customer that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  customer: Customer
+
+  "The custom view that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  customView: CustomView
+
+  "The cycle that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  cycle: Cycle
+
+  "The issue label that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  label: IssueLabel
+
+  "The project that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  project: Project
+
+  "The initiative that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  initiative: Initiative
+
+  "The team subscribed to. Null if the subscriber can no longer access it."
+  team: Team
+
+  "The user that this notification subscription is scoped to, for user-specific view subscriptions. Null if the subscription targets a different entity type."
+  user: User
+
+  "The type of contextual view (e.g., active issues, backlog) that further scopes a team notification subscription. Null if the subscription is not associated with a specific view type."
+  contextViewType: ContextViewType
+
+  "The type of user-specific view that further scopes a user notification subscription. Null if the subscription is not associated with a user view type."
+  userContextViewType: UserContextViewType
+
+  "Whether the subscription is active. When inactive, no notifications are generated from this subscription even though it still exists."
+  active: Boolean!
+
+  "Whether initiative update notifications also include updates from sub-initiatives. Applies only when initiative updates are enabled and the workspace supports sub-initiatives."
+  includeSubInitiativeUpdates: Boolean!
+
+  "The notification event types that this subscription will deliver to the subscriber."
+  notificationSubscriptionTypes: [String!]!
+}
+
+"A notification subscription scoped to a specific user view. The subscriber receives notifications for events in the context of a particular user's activity view."
+type UserNotificationSubscription implements NotificationSubscription & Entity & Node {
+  "The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations."
+  id: ID!
+
+  "The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time."
+  createdAt: DateTime!
+
+  "When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp."
+  updatedAt: DateTime!
+
+  "When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true."
+  archivedAt: DateTime
+
+  "The user who will receive notifications from this subscription."
+  subscriber: User!
+
+  "The customer that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  customer: Customer
+
+  "The custom view that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  customView: CustomView
+
+  "The cycle that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  cycle: Cycle
+
+  "The issue label that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  label: IssueLabel
+
+  "The project that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  project: Project
+
+  "The initiative that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  initiative: Initiative
+
+  "The team that this notification subscription is scoped to. Null if the subscription targets a different entity type."
+  team: Team
+
+  "The user subscribed to. Null if the subscriber can no longer access it."
+  user: User
+
+  "The type of contextual view (e.g., active issues, backlog) that further scopes a team notification subscription. Null if the subscription is not associated with a specific view type."
+  contextViewType: ContextViewType
+
+  "The type of user-specific view that further scopes a user notification subscription. Null if the subscription is not associated with a user view type."
+  userContextViewType: UserContextViewType
+
+  "Whether the subscription is active. When inactive, no notifications are generated from this subscription even though it still exists."
+  active: Boolean!
+
+  "Whether initiative update notifications also include updates from sub-initiatives. Applies only when initiative updates are enabled and the workspace supports sub-initiatives."
+  includeSubInitiativeUpdates: Boolean!
+
+  "The notification event types that this subscription will deliver to the subscriber."
+  notificationSubscriptionTypes: [String!]!
 }
 
 type Query {
@@ -19702,6 +19717,9 @@ type DocumentSearchResult implements Node {
 
   "The document’s current body as Markdown, or null if no content is stored. Metadata such as title and owner is returned separately on the document."
   content: String
+
+  "The headings in the document's content, in document order, each with a link that opens the document at that heading. Use these links to link to a section of the document. A link keeps working when someone edits the heading in the editor, but changing a heading's text through a Markdown content update gives it a new link. Empty when the document has no headings."
+  headings: [DocumentHeading!]!
 
   "The UUID of the document’s separate content record. Use this ID for document-content history or comments attached to the content, rather than the document’s own UUID. Null if no content record exists."
   documentContentId: String
@@ -31075,15 +31093,6 @@ type Subscription {
   "Triggered when an user settings is updated"
   userSettingsUpdated: UserSettings!
 
-  "Triggered when a favorite is created"
-  favoriteCreated: Favorite!
-
-  "Triggered when a favorite is updated"
-  favoriteUpdated: Favorite!
-
-  "Triggered when a favorite is deleted"
-  favoriteDeleted: Favorite!
-
   "Triggered when a project update is created"
   projectUpdateCreated: ProjectUpdate!
 
@@ -31095,6 +31104,15 @@ type Subscription {
 
   "Triggered when a project update is deleted"
   projectUpdateDeleted: ProjectUpdate!
+
+  "Triggered when a draft is created"
+  draftCreated: Draft!
+
+  "Triggered when a draft is updated"
+  draftUpdated: Draft!
+
+  "Triggered when a draft is deleted"
+  draftDeleted: Draft!
 
   "Triggered when a document content revision is created"
   documentContentRevisionCreated: DocumentContentRevision!
@@ -31120,15 +31138,6 @@ type Subscription {
   "Triggered when a notification is deleted"
   notificationDeleted: Notification!
 
-  "Triggered when a team membership is created"
-  teamMembershipCreated: TeamMembership!
-
-  "Triggered when a team membership is updated"
-  teamMembershipUpdated: TeamMembership!
-
-  "Triggered when a team membership is deleted"
-  teamMembershipDeleted: TeamMembership!
-
   "Triggered when an issue label is created"
   issueLabelCreated: IssueLabel!
 
@@ -31146,6 +31155,36 @@ type Subscription {
 
   "Triggered when a project label is deleted"
   projectLabelDeleted: ProjectLabel!
+
+  "Triggered when a team membership is created"
+  teamMembershipCreated: TeamMembership!
+
+  "Triggered when a team membership is updated"
+  teamMembershipUpdated: TeamMembership!
+
+  "Triggered when a team membership is deleted"
+  teamMembershipDeleted: TeamMembership!
+
+  "Triggered when a team is created"
+  teamCreated: Team!
+
+  "Triggered when a team is updated"
+  teamUpdated: Team!
+
+  "Triggered when a team is deleted"
+  teamDeleted: Team!
+
+  "Triggered when a document content is created"
+  documentContentCreated(
+    "Optional filter for document content subscription events."
+    filter: DocumentContentSubscriptionFilter
+  ): DocumentContent!
+
+  "Triggered when a document content is updated"
+  documentContentUpdated(
+    "Optional filter for document content subscription events."
+    filter: DocumentContentSubscriptionFilter
+  ): DocumentContent!
 
   "Triggered when a roadmap is created"
   roadmapCreated: Roadmap!
@@ -31198,35 +31237,26 @@ type Subscription {
     filter: DocumentSubscriptionFilter
   ): Document!
 
-  "Triggered when a document content is created"
-  documentContentCreated(
-    "Optional filter for document content subscription events."
-    filter: DocumentContentSubscriptionFilter
-  ): DocumentContent!
+  "Triggered when a favorite is created"
+  favoriteCreated: Favorite!
 
-  "Triggered when a document content is updated"
-  documentContentUpdated(
-    "Optional filter for document content subscription events."
-    filter: DocumentContentSubscriptionFilter
-  ): DocumentContent!
+  "Triggered when a favorite is updated"
+  favoriteUpdated: Favorite!
 
-  "Triggered when a team is created"
-  teamCreated: Team!
+  "Triggered when a favorite is deleted"
+  favoriteDeleted: Favorite!
 
-  "Triggered when a team is updated"
-  teamUpdated: Team!
+  "Triggered when a project is created"
+  projectCreated: Project!
 
-  "Triggered when a team is deleted"
-  teamDeleted: Team!
+  "Triggered when a project is updated"
+  projectUpdated: Project!
 
-  "Triggered when a draft is created"
-  draftCreated: Draft!
+  "Triggered when a project is archived"
+  projectArchived: Project!
 
-  "Triggered when a draft is updated"
-  draftUpdated: Draft!
-
-  "Triggered when a draft is deleted"
-  draftDeleted: Draft!
+  "Triggered when a project is unarchived"
+  projectUnarchived: Project!
 
   "Triggered when a comment is created"
   commentCreated: Comment!
@@ -31266,18 +31296,6 @@ type Subscription {
 
   "Triggered when an user is updated"
   userUpdated: User!
-
-  "Triggered when a project is created"
-  projectCreated: Project!
-
-  "Triggered when a project is updated"
-  projectUpdated: Project!
-
-  "Triggered when a project is archived"
-  projectArchived: Project!
-
-  "Triggered when a project is unarchived"
-  projectUnarchived: Project!
 
   "Triggered when an agent session is created"
   agentSessionCreated: AgentSession!
@@ -31328,12 +31346,6 @@ type DocumentContentRevision implements Node {
   summaryContentHash: String
 }
 
-"Filters document events using the document's values in the event. All supplied conditions must match. IDs must be UUIDs."
-input DocumentSubscriptionFilter {
-  "Filter by document ID."
-  id: IDComparator
-}
-
 "Filters document content events using the content's values in the event. All supplied conditions must match. IDs must be UUIDs. Exclusions with `neq` or `nin` do not match an unset relationship, such as content that does not belong to a document."
 input DocumentContentSubscriptionFilter {
   "Filter by document content ID."
@@ -31349,8 +31361,17 @@ input DocumentContentSubscriptionFilter {
   projectId: IDComparator
 }
 
+"Filters document events using the document's values in the event. All supplied conditions must match. IDs must be UUIDs."
+input DocumentSubscriptionFilter {
+  "Filter by document ID."
+  id: IDComparator
+}
+
 "Filters issue creation and update events using the issue's values in the event. All supplied conditions must match. IDs must be UUIDs. Exclusions with `neq` or `nin` do not match an unset relationship, such as an unassigned issue."
 input IssueSubscriptionFilter {
+  "Filter by issue ID."
+  id: IDComparator
+
   "Filter by team ID."
   teamId: IDComparator
 
