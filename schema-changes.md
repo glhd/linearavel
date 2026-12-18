@@ -1,3 +1,1 @@
-### Added or widened
-
-- An optional field id on input type IssueSubscriptionFilter was added.
+The schema changed, but only in ways that do not affect the generated types.

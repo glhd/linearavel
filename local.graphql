@@ -26779,7 +26779,7 @@ input GitAutomationStateCreateInput {
   "[DEPRECATED] Ignored. Use targetBranchId to select a branch pattern."
   branchPattern: String @deprecated(reason: "Use targetBranchId instead.")
 
-  "The UUID of a target branch pattern. Omit or use null to create the team’s default rule for this event. A matching branch-specific rule overrides the default."
+  "The UUID of a target branch pattern. The pattern must belong to the rule’s team; to cover the same branch for several teams, create a pattern in each team. Omit or use null to create the team’s default rule for this event. A matching branch-specific rule overrides the default."
   targetBranchId: String
 
   "The event that triggers the automation."
@@ -26794,7 +26794,7 @@ input GitAutomationStateUpdateInput {
   "[DEPRECATED] Ignored. Use targetBranchId to select a branch pattern."
   branchPattern: String @deprecated(reason: "Use targetBranchId instead.")
 
-  "The UUID of a target branch pattern. Null makes this the team’s default rule for the event; matching branch-specific rules override it. Omit to keep the current target."
+  "The UUID of a target branch pattern, which must belong to the rule’s team. Null makes this the team’s default rule for the event; matching branch-specific rules override it. Omit to keep the current target."
   targetBranchId: String
 
   "The event that triggers the automation."
