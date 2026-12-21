@@ -22172,7 +22172,7 @@ type Mutation {
     input: AgentSessionCreateOnComment!
   ): AgentSessionPayload!
 
-  "Starts an active session for your authenticated agent app and creates its comment thread on the issue. The issue must be accessible and writable. Supply its UUID or identifier, then use the returned session ID to publish progress and results with agentActivityCreate."
+  "Starts an active session for your authenticated agent app on the issue without creating a comment thread. The issue must be accessible and writable. Supply its UUID or identifier, then use the returned session ID to publish progress and results with agentActivityCreate."
   agentSessionCreateOnIssue(
     "The agent session object to create."
     input: AgentSessionCreateOnIssue!
@@ -23009,7 +23009,7 @@ type Mutation {
   "Creates the workspace's GitHub commit integration and returns its webhook secret. Use the secret when configuring the webhook in GitHub; creating this record alone does not configure GitHub to send events."
   integrationGithubCommitCreate: GitHubCommitIntegrationPayload!
 
-  "Connects a GitHub App installation to the workspace using its installation ID and OAuth grant. If replacing a connection would make repositories used by GitHub Issues sync inaccessible, the call stops and returns gitHub.lostRepositoryNames. Review that list, then repeat with confirmReplace set to true to accept the change. GitHub Enterprise Cloud connections require the corresponding workspace plan feature."
+  "Connects a GitHub App installation to the workspace using its installation ID and OAuth grant. If replacing a connection would make repositories used by GitHub Issues sync or pull request linking inaccessible, the call stops and returns gitHub.lostRepositoryNames. Review that list, then repeat with confirmReplace set to true to accept the change. GitHub Enterprise Cloud connections require the corresponding workspace plan feature."
   integrationGithubConnect(
     "[Internal] Set to true to keep the organization's code access integration and use this basic GitHub App installation for pull request linking and GitHub Issues sync in the repositories that the code access app cannot read."
     addLinkingInstallation: Boolean = false
@@ -25203,7 +25203,7 @@ input AgentSessionExternalUrlInput {
   label: String!
 }
 
-"Starts your agent on an issue and creates a comment thread for the session. Supply the issue UUID or identifier, such as ENG-123. You can include labeled links to the agent’s work outside Linear."
+"Starts your agent on an issue without creating a comment thread. Supply the issue UUID or identifier, such as ENG-123. You can include labeled links to the agent’s work outside Linear."
 input AgentSessionCreateOnIssue {
   "The issue that this session will be associated with. Can be a UUID or issue identifier (e.g., 'LIN-123')."
   issueId: String!
@@ -27196,7 +27196,7 @@ type IntegrationPayload {
 
 "GitHub-specific details that some integration mutations may return alongside the standard payload. Populated only by GitHub-related mutations."
 type GitHubIntegrationConnectDetails {
-  "Full names ('owner/repo') of repositories whose existing GitHub Issues sync mappings would become inaccessible if the new GitHub App installation replaces the existing one. When non-empty the connect was halted; the client should surface the impact and re-call the mutation with `confirmReplace: true` to commit, or do nothing to leave the integration unchanged. Capped at a small constant; longer lists are truncated."
+  "Full names ('owner/repo') of repositories whose existing GitHub Issues sync mappings or linked pull requests would become inaccessible if the new GitHub App installation replaces the existing one. When non-empty the connect was halted; the client should surface the impact and re-call the mutation with `confirmReplace: true` to commit, or do nothing to leave the integration unchanged. Capped at a small constant; longer lists are truncated."
   lostRepositoryNames: [String!]
 }
 
