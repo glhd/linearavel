@@ -107,6 +107,7 @@ class IssueHistory extends Data implements Node
 		public Optional|string|null $fromSlaType,
 		public Optional|string|null $toSlaType,
 		public Optional|ActorBot|null $botActor,
+		public Optional|ActorBot|null $sourceActor,
 		/** @var Collection<int, IssueLabel> */
 		public Optional|Collection|null $addedLabels,
 		/** @var Collection<int, IssueLabel> */

@@ -7600,6 +7600,9 @@ type Comment implements Node {
   "The bot credited with the comment. Null when a Linear user is credited instead."
   botActor: ActorBot
 
+  "The integration, application, or automation the comment came through. Unlike botActor, this is also set when a Linear user is credited with the comment, such as a comment written through Linear MCP or synced from Slack. Null when a user wrote the comment directly in Linear."
+  sourceActor: ActorBot
+
   "The user on whose behalf the comment was created, such as when an agent posts for a user. This attribution is separate from the comment's author. Null when no user is attributed or the attributed user is archived or inaccessible."
   onBehalfOf: User
 
@@ -12554,6 +12557,9 @@ type IssueHistory implements Node {
 
   "The bot that performed the action."
   botActor: ActorBot
+
+  "The integration, application, or automation the change came through. Unlike botActor, this is also set when a Linear user is credited with the change, such as a status change that GitHub automation made for the user who opened a pull request, or a change made through Linear MCP. Null when a user made the change directly."
+  sourceActor: ActorBot
 
   "The label records added by this change. Deleted or inaccessible labels may be absent; addedLabelIds preserves the recorded identifiers."
   addedLabels: [IssueLabel!]
