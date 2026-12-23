@@ -72,5 +72,6 @@ enum UserFlagType: string
 	case privateDocumentMentionToastDismissed = 'privateDocumentMentionToastDismissed';
 	case addToChatShortcutUsed = 'addToChatShortcutUsed';
 	case workbenchConnectDeviceDismissed = 'workbenchConnectDeviceDismissed';
+	case activityDisplayOptionsToastSeen = 'activityDisplayOptionsToastSeen';
 	case all = 'all';
 }

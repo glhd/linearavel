@@ -30740,6 +30740,7 @@ enum UserFlagType {
   privateDocumentMentionToastDismissed
   addToChatShortcutUsed
   workbenchConnectDeviceDismissed
+  activityDisplayOptionsToastSeen
   all
 }
 
