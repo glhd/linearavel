@@ -22976,7 +22976,7 @@ type Mutation {
     input: InitiativeUpdateCreateInput!
   ): InitiativeUpdatePayload!
 
-  "Edits an update’s message or health. You must be the author or have permission to manage workspace entities. Editing the latest update while it is less than one hour old also refreshes its project snapshots."
+  "Edits an update’s message or health. You must be the author, the initiative owner, or have permission to manage workspace entities. Editing the latest update while it is less than one hour old also refreshes its project snapshots."
   initiativeUpdateUpdate(
     "The properties of the initiative update to update."
     input: InitiativeUpdateUpdateInput!
@@ -24140,7 +24140,7 @@ type Mutation {
     input: ProjectUpdateCreateInput!
   ): ProjectUpdatePayload!
 
-  "Edits an update’s message or health. You must be its author or have permission to manage workspace entities. Editing the latest update while it is less than one hour old also refreshes its progress snapshot."
+  "Edits an update’s message or health. You must be its author, a member of the project, or have permission to manage workspace entities. Editing the latest update while it is less than one hour old also refreshes its progress snapshot."
   projectUpdateUpdate(
     "The properties of the project update to update."
     input: ProjectUpdateUpdateInput!
@@ -26003,7 +26003,7 @@ input CustomerUpdateInput {
 
 "Identifiers and account details for finding or creating a customer. Supply matching information through id, externalId, slackChannelId, or domains. If no match is found, name is required. Updates through this input can override integration-managed fields."
 input CustomerUpsertInput {
-  "The customer UUID to match. If no customer matches the supplied identifiers, this becomes the new customer’s UUID; omit to generate one."
+  "The customer UUID to match. If no customer matches the supplied identifiers, this becomes the new customer’s UUID and must be version 4; omit to generate one."
   id: String
 
   "The name of the customer. Required when creating a new customer."
@@ -27137,7 +27137,7 @@ input InitiativeUpdateCreateInput {
   isDiffHidden: Boolean
 }
 
-"Changes to an initiative update. Omitted fields remain unchanged. Only the author or a user with workspace entity management permission can edit it."
+"Changes to an initiative update. Omitted fields remain unchanged. Only the author, the initiative owner, or a user with workspace entity management permission can edit it."
 input InitiativeUpdateUpdateInput {
   "Replacement update body in Markdown. Pass an empty string to clear it."
   body: String
@@ -28230,19 +28230,19 @@ input JiraProjectMigrateSyncInput {
   "Use bidirectional to create issues from either Linear or Jira, or jiraToLinear to create issues from Jira only. Both modes sync changes to already linked issues back to Jira. The legacyJiraToLinear mode is not accepted for a new migration."
   syncDirection: JiraSyncDirection!
 
-  "How to sync Jira and Linear issue statuses. Omit to keep the default matching behavior."
+  "How to match Jira and Linear issue statuses. Omit to use generated matches for both the import and sync when enabled and available, otherwise legacy matching."
   issueStatusMapping: JiraMigrationStatusMappingInput
 
-  "How to sync Jira epic statuses and Linear project statuses. Omit to keep the default matching behavior."
+  "How to match Jira epic statuses and Linear project statuses. Omit to use generated matches for both the import and sync when enabled and available, otherwise legacy matching."
   projectStatusMapping: JiraMigrationStatusMappingInput
 }
 
 "Choose how to match statuses and optionally override individual matches in either direction. Linear issue status IDs require an existing team. For new teams, use workspace project status IDs. Each direction accepts up to 250 distinct sources."
 input JiraMigrationStatusMappingInput {
-  "Omit or pass null to use generated matches when enabled and available, otherwise legacy matching. Set false to force legacy matching for statuses without overrides. Set true to request generated matches explicitly. True requires generation to be available and cannot be combined with custom entries. Generation runs after linking and does not change the initial import."
+  "Omit or pass null to use generated matches when enabled and available, otherwise legacy matching. Set false to force legacy matching for statuses without overrides. Set true to request generated matches explicitly. True requires generation to be available and cannot be combined with custom entries. With an import, matches are generated before statuses are assigned, and sync then uses the same matches. An import that creates a team creates its issue statuses instead of matching them. Without an import, matches are generated after linking."
   useGenerated: Boolean
 
-  "Overrides from Jira to Linear. These also set the initial status of imported issues or epics. Statuses without an override use the normal import rules."
+  "Overrides from Jira to Linear. These also set the initial status of imported issues or epics. A status without an override uses the Linear status with the same name, then its generated match, then the normal import rules."
   jiraToLinear: [JiraMigrationFromJiraInput!]
 
   "Overrides from Linear to Jira. Omit for no overrides in this direction."
@@ -28982,7 +28982,7 @@ input ProjectUpdateCreateInput {
   isDiffHidden: Boolean
 }
 
-"Changes to a published project update. Omitted fields keep their current values. Only the author or a user with permission to manage workspace entities can edit the update."
+"Changes to a published project update. Omitted fields keep their current values. Only the author, a project member, or a user with permission to manage workspace entities can edit the update."
 input ProjectUpdateUpdateInput {
   "Replacement update body in Markdown. Pass an empty string to clear it."
   body: String
